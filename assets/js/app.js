@@ -7,8 +7,17 @@ let APP = {
 };
 
 // ===== STORAGE =====
+let _storageWarned = false;
 function saveData() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(APP.data)); } catch(e) {}
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(APP.data));
+  } catch(e) {
+    console.error('[Storage] Échec sauvegarde locale:', e);
+    if (!_storageWarned && typeof showToast === 'function') {
+      _storageWarned = true;
+      showToast('⚠️ Sauvegarde locale impossible (stockage plein ?). La synchro cloud reste active.', 'error');
+    }
+  }
   if (typeof window.firebaseSave === 'function') window.firebaseSave();
 }
 

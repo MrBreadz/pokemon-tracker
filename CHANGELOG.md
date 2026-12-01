@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.2 — Page Scellés (1er décembre 2026)
+
+- Liste des scellés en direct (une modification sur un appareil apparaît sur les autres sans recharger), utilisable hors ligne.
+- Trois vues : tableau (par défaut), grille, grandes vignettes. Le choix est retenu sur l'appareil.
+- Recherche (sans tenir compte des accents), filtres type / langue / « À vendre », tri par colonne (prix inconnus toujours en bas).
+- Stats qui suivent les filtres : valeur investie, valeur marché (avec « Prix marché manquants »), plus-value latente.
+- KPIs revente sur toute la collection : items à vendre, capital investi, valeur marché revente, bénéfice potentiel (montant en grand, % en petit).
+- Stock −/+ directement dans la liste ; la quantité à vendre est automatiquement plafonnée au stock.
+- Prix marché modifiable d'un clic (Entrée valide, Échap annule, vide = inconnu) ; chaque saisie est datée.
+- Panneau latéral d'ajout / édition : image (envoi ou URL), nom, type, langue, prix, stock, date d'ajout, revente, notes. En édition, enregistrement automatique. Suppression avec confirmation.
+- Images envoyées depuis l'app : compressées en WebP (pleine taille + miniature) dans le stockage en ligne.
+
 ## 3.1 — Migration des données (1er décembre 2026)
 
 - Modèle de données v3 : une fiche par item dans Firestore (`users/{uid}/sealed`, `users/{uid}/graded`), prix marché avec date et source.

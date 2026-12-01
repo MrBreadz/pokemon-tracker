@@ -1,5 +1,7 @@
 import { NavLink, Outlet } from 'react-router'
 import SyncIndicator from './SyncIndicator'
+import { useAuth } from '../lib/auth'
+import { CollectionsProvider } from '../lib/data/collections'
 
 const NAV = [
   { to: '/', label: 'Dashboard', end: true },
@@ -14,7 +16,9 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
   }`
 
 export default function Layout() {
+  const { user } = useAuth()
   return (
+    <CollectionsProvider uid={user!.uid}>
     <div className="min-h-dvh md:grid md:grid-cols-[220px_1fr]">
       {/* Barre latérale (ordinateur) */}
       <aside className="hidden border-r border-border bg-surface md:flex md:flex-col md:gap-6 md:p-4">
@@ -59,5 +63,6 @@ export default function Layout() {
         ))}
       </nav>
     </div>
+    </CollectionsProvider>
   )
 }

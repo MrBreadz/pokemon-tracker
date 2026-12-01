@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.1 — Migration des données (1er décembre 2026)
+
+- Modèle de données v3 : une fiche par item dans Firestore (`users/{uid}/sealed`, `users/{uid}/graded`), prix marché avec date et source.
+- Images dans Firebase Storage (pleine taille 1200 px + miniature 400 px, format WebP).
+- Script reproductible `scripts/build-migration-pack.py` : prépare un pack (données nettoyées + images) depuis l'export de l'ancienne base, avec totaux de contrôle.
+- Page Réglages → Migration : essai à blanc (contrôles avant / après), migration avec barre de progression, relecture des totaux depuis la base en ligne.
+- Relancer la migration ne crée pas de doublons (identifiants conservés) et demande une confirmation.
+
 ## 3.0 — Socle (1er décembre 2026)
 
 Nouvelle version reconstruite de zéro (l'ancienne v2.8 est archivée sur la branche `archive-v2.8`).

@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useAuth } from '../lib/auth'
 import { APP_VERSION } from '../version'
 
@@ -25,6 +26,17 @@ export default function SettingsPage() {
         >
           Se déconnecter
         </button>
+      </div>
+
+      <div className="mt-4 rounded-xl border border-border bg-surface p-5">
+        <h2 className="text-sm font-semibold">Migration depuis la v2.8</h2>
+        <p className="mt-1 text-sm text-text-2">Importer la collection de l’ancienne app (essai à blanc avant écriture).</p>
+        <Link
+          to="/reglages/migration"
+          className="mt-4 inline-block rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-text/5"
+        >
+          Ouvrir la migration
+        </Link>
       </div>
 
       <p className="mt-6 text-xs text-text-3">PokéTracker v{APP_VERSION}</p>

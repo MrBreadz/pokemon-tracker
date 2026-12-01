@@ -161,7 +161,7 @@ Claude Code choisit et **propose** la stack (voir section 9), mais elle doit res
 
 ### Plan des versions
 - 3.0 Socle : connexion, sécurité, synchro, déploiement auto ✅
-- 3.1 Modèle de données + migration (pack de migration, essai à blanc, décompte validé par Clément)
+- 3.1 Modèle de données + migration (pack de migration, essai à blanc, décompte validé par Clément) ✅ livrée, en attente de la migration réelle par Clément
 - 3.2 Scellés
 - 3.3 Cartes gradées
 - 3.4 Dashboard + historique quotidien
@@ -171,3 +171,8 @@ Claude Code choisit et **propose** la stack (voir section 9), mais elle doit res
 
 ### Tests
 - Émulateurs Firebase en local : `firebase emulators:start --project pokemon-tracker-f4f67 --only auth,firestore,storage`, puis `VITE_USE_EMULATORS=1 npm run dev`. En mode émulateur, `window.__testSignIn(email)` connecte sans la fenêtre Google (développement uniquement).
+
+### Migration (3.1)
+- Pack : `python3 -I scripts/build-migration-pack.py <export-rtdb.json> migration` → `migration/pack-migration-AAAA-MM-JJ.zip` (jamais committé). Les images externes sont téléchargées : l'environnement cloud « pokemon-tracker » autorise les 23 sites marchands concernés.
+- Image non récupérable au 01/12/2026 : « Display EV 9 » (cardshunter.fr bloque les robots) → lien externe conservé (`image.externalUrl`).
+- Images en Storage : `users/{uid}/{sealed|graded}/{id}/full.webp` et `thumb.webp` ; la fiche garde les URL de téléchargement.

@@ -1,0 +1,16 @@
+rules_version = '2';
+
+// Seul le compte de Clément peut lire et écrire. Tout le reste est refusé.
+// OWNER_UID : identifiant du compte Google de Clément (affiché par l'app
+// sur l'écran « Accès refusé » à la première connexion).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null && request.auth.uid == 'OWNER_UID';
+    }
+
+    match /users/{uid}/{document=**} {
+      allow read, write: if isOwner() && uid == request.auth.uid;
+    }
+  }
+}

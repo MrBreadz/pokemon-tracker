@@ -1,0 +1,173 @@
+# PokéTracker — Brief de reconstruction complète (v3 du brief)
+
+> Fichier lu automatiquement par Claude Code à chaque session. Rédigé le 1er décembre 2026.
+> **Objectif : repartir de zéro, avec une stack technique entièrement nouvelle**, en conservant les besoins de Clément et en récupérant toutes ses données existantes.
+
+## 1. Le projet
+
+Webapp personnelle de Clément pour suivre sa collection Pokémon TCG : produits scellés et cartes gradées, avec valeur d'achat, valeur marché, plus-value et suivi des items destinés à la revente.
+
+- **Utilisateur** : Clément, designer / motion designer, francophone, **pas développeur**. Usage perso sur desktop et mobile.
+- **Interface et échanges** : en français.
+- **Ancienne version** : la v2.8 (vanilla JS + Firebase Realtime Database, sur GitHub Pages), gelée sur la branche `archive-v2.8`. Elle sert **uniquement** de référence fonctionnelle et de source pour récupérer les données. **Ne pas réutiliser son code ni son architecture.**
+
+## 2. La demande en une phrase
+
+Une webapp moderne qui **sauvegarde tout en ligne, en permanence et automatiquement**, accessible depuis n'importe quel appareil, avec un **vrai dashboard de métriques**.
+
+**Direction visuelle : pas encore définie.** Clément fournira lui-même des exemples de référence au moment de travailler le design. D'ici là, ne pas imposer de style (pas de thème Pokémon, pas de palette arrêtée) : une interface sobre et propre suffit pendant la construction fonctionnelle.
+
+## 3. Exigences de la nouvelle stack
+
+Claude Code choisit et **propose** la stack (voir section 9), mais elle doit respecter :
+
+1. **Tout est en ligne, tout le temps** : chaque modification est enregistrée automatiquement dans le cloud, sans bouton « sauvegarder ». Aucune donnée ne doit dépendre du seul navigateur (l'ancienne version gardait une partie des données uniquement en local : c'est exactement ce qu'il faut éviter).
+2. **Les images aussi** : photos de produits et de cartes stockées dans un vrai stockage de fichiers en ligne, pas en base64 dans la base de données.
+3. **Synchro multi-appareils** : une modification sur le téléphone apparaît sur l'ordinateur sans recharger.
+4. **Résistance aux coupures** : si la connexion tombe, l'app continue de fonctionner et resynchronise ensuite (mode hors ligne).
+5. **Sécurité** : connexion de Clément (Google de préférence) ; seul son compte peut lire et écrire. L'ancienne base était probablement ouverte à tous : ne pas reproduire ça.
+6. **Historique et sauvegardes** : conserver un historique des valeurs (pour les courbes d'évolution) et prévoir une sauvegarde / un export complet facile.
+7. **Coût nul ou quasi nul**, offres gratuites suffisantes pour un usage perso.
+8. **Zéro maintenance pour Clément** : le déploiement se fait tout seul à chaque `git push`. Il ne doit jamais avoir à lancer de commande de build ou gérer un serveur.
+9. **Rapide**, y compris avec plusieurs centaines d'items et d'images.
+
+## 4. Fonctionnalités attendues
+
+### Dashboard (métriques)
+- Valeur investie totale, valeur marché totale, plus-value latente (€ et %)
+- Nombre d'items scellés et de cartes gradées
+- **KPIs revente** : items à vendre, valeur marché revente (avec le capital investi), bénéfice potentiel
+- Graphiques : évolution de la valeur investie et de la valeur marché dans le temps, valeur par langue, par catégorie, répartition par gradeur, Top 8 des items les plus chers
+- Derniers ajouts
+- Le dashboard doit être lisible d'un coup d'œil
+
+### Scellés
+- Liste avec recherche, filtres (type, langue), tri par colonne
+- Vues : tableau, grille, grandes vignettes
+- Stats en haut qui suivent les filtres actifs + bloc KPIs revente
+- Stock ajustable avec −/+ directement dans la liste
+- Ajout / édition : image (upload ou URL), nom, type, langue, prix d'achat unitaire, prix marché, quantité, notes
+- Case « Marquer pour revente » + quantité à vendre (−/+, plafonnée au stock)
+- Édition rapide du prix marché
+
+### Cartes gradées
+- Mêmes principes que les scellés : stats, filtres (gradeur, note, langue), tri, vues
+- Ajout / édition : photo (n° de certification visible), nom, note, gradeur, langue, n° de certification, prix d'achat, prix marché, notes
+
+### Global
+- Thème clair / sombre
+- Import et export Excel (import avec aperçu et avertissement avant d'écraser)
+- Indicateur de synchro visible (« enregistré », « hors ligne », etc.)
+- Responsive mobile soigné
+
+### Hors périmètre pour l'instant
+- **Vitrine** : en standby, prévue dans un second temps. Ce sera une page pour admirer les plus belles pièces (plein écran, visionneuse d'images, favoris). Ne pas la construire maintenant, et garder l'architecture ouverte pour l'ajouter plus tard. **Décision du 01/12/2026 : elle repartira de zéro, ses anciennes données ne sont pas migrées.**
+- **Supprimés** : les anciennes pages « Chase items » et « Liens rapides » ne sont pas reprises.
+- Le monitoring en direct des prix des displays japonais (puis FR) est un **projet séparé** (`pokemon-monitor`). Prévoir l'architecture pour pouvoir y brancher plus tard une source de prix marché, sans le construire maintenant.
+
+## 5. Données existantes à migrer (obligatoire, sans perte)
+
+### Sources
+1. **Firebase Realtime Database** de l'ancienne version
+   - URL : `https://pokemon-tracker-f4f67-default-rtdb.europe-west1.firebasedatabase.app` (config dans `assets/js/firebase.js` de `archive-v2.8`)
+   - Chemin `collection` → `{ sealed: [], graded: [], chase: [], lastUpdated }`
+2. **`sauvegarde-navigateur.json`** à la racine du repo (export du localStorage de Clément) : contient `pkm_gallery_items` (Vitrine), `pkm_favs` (favoris de la Vitrine), `pkm_links_v1` (liens rapides), `pkm_theme`
+3. Export Excel de l'app et export JSON Firebase faits par Clément, en filet de sécurité
+
+### Ancien format (à lire pour la migration, pas forcément à reproduire)
+
+**Scellé**
+```js
+{ id: 's1', nom: 'ETB EV10', type: 'ETB', langue: 'FR',
+  prixAchat: 95, stock: 2, prixMarche: null, image: null,
+  dateAjout: '2024-01-01', notes: '', invest: false, qteRevente: 0 }
+```
+- `type` : ETB, Display, Booster, Coffret, Coffret Ultra Premium, Bundle, Tinbox, Pokebox, Duo pack, Tri pack, Produit dérivé
+- `langue` : FR, JAP, EN, CHI, KOR
+- `prixAchat` est **unitaire** ; `invest` / `qteRevente` peuvent être absents sur les anciens items
+- `image` : URL ou data URL base64 (à extraire vers le stockage de fichiers)
+
+**Carte gradée**
+```js
+{ id: 'g1', nom: 'Radiant Venusaur - Pokemon GO 004/071', note: '9',
+  gradeur: 'CGC', langue: 'JAP', prixAchat: 20, prixMarche: null,
+  photo: null, dateAjout: '2024-01-01', notes: '', numero: '' }
+```
+- `note` est une chaîne : '10', '9.5', '9', '8.5', '8', '7' ou 'En cours'
+
+### Règles de migration
+- **À migrer dans l'app** : `sealed` et `graded`.
+- ~~À conserver sans les afficher : `pkm_gallery_items` et `pkm_favs`~~ → **abandonné le 01/12/2026** : la Vitrine repartira de zéro (et `sauvegarde-navigateur.json` n'a pas été retrouvé).
+- **Non repris** : `chase`, `pkm_links_v1`, `pkm_gallery_items`, `pkm_favs`, `pkm_showcase_v2`.
+- **Images** : les images externes des scellés (liens vers des sites marchands) et les photos base64 des gradées sont **copiées dans Firebase Storage**. Ils ne sont pas importés dans l'app, mais restent présents dans les fichiers de sauvegarde.
+- Écrire un **script de migration** reproductible, le lancer d'abord à blanc, et montrer à Clément le décompte (nombre d'items, valeur totale) avant / après pour qu'il valide.
+- **Ne jamais modifier ni supprimer** l'ancienne base Firebase. Elle reste en lecture seule tant que Clément n'a pas validé la nouvelle version.
+
+## 6. Règles de calcul validées
+
+- Valeur achat d'un scellé = `prixAchat × stock`
+- Un prix marché absent n'est **jamais** affiché comme 0 € ; s'il manque des prix, afficher « Prix marché manquants »
+- Items à vendre = Σ quantités à vendre des scellés marqués pour revente
+- Capital revente = Σ `prixAchat × qteRevente`
+- Valeur marché revente = Σ `(prixMarche ou, à défaut, prixAchat) × qteRevente`
+- Bénéfice potentiel = valeur marché revente − capital ; % = bénéfice / capital
+- Les KPIs revente portent sur toute la collection, pas sur la vue filtrée
+- **Affichage des KPIs : montant en euros en grand, pourcentage en petit en dessous** (jamais l'inverse)
+
+## 7. Leçons tirées de l'historique
+
+1. **Trois refontes graphiques ont été rejetées** (style shadcn, style dashboard « Signalry » avec nav en haut, style « Mintlify »), et Clément est revenu à l'ancienne. Cause : chaque refonte était livrée d'un bloc, sans validation visuelle intermédiaire.
+   → Quand Clément fournira ses exemples, **proposer 2 ou 3 pistes visuelles (maquettes) basées sur ces exemples avant de coder l'interface**, faire valider sur **une seule page** (le dashboard), puis généraliser et ajuster par petites touches à partir de ses screenshots.
+2. Bugs déjà rencontrés dans l'ancienne version : fonction appelée mais jamais définie, élément jamais affiché car mal placé, caractère Unicode `＋` à la place de `+`, double calcul à chaque rendu, notification intrusive à chaque chargement, même bloc d'info affiché deux fois.
+   → **Tester réellement chaque page dans un navigateur** avant de déclarer une tâche terminée.
+3. Clément est designer : la qualité visuelle et les détails (marges, alignements, hiérarchie) comptent autant que le fonctionnel.
+
+## 8. Façon de travailler avec Clément
+
+- **Poser des questions avant chaque chantier important**, en proposant des choix (il préfère choisir parmi des options).
+- Le **guider pas à pas** pour toute manipulation de son côté (création de compte, GitHub, console, navigateur), avec des termes simples.
+- **Numéroter chaque version** de façon incrémentale (3.0, 3.1, 3.2…) dans les commits et dans un `CHANGELOG.md`.
+- Petites livraisons testables plutôt qu'une grosse livraison d'un coup.
+- Clément signale les problèmes par **screenshots annotés**.
+- En fin de tâche : quelques lignes sur ce qui a changé et quoi tester.
+
+## 9. Première session : marche à suivre
+
+1. Lire ce fichier, puis parcourir `archive-v2.8` pour comprendre les fonctionnalités et les données (sans reprendre le code).
+2. Résumer à Clément ce qui est compris et signaler toute incohérence.
+3. **Proposer 2 ou 3 options de stack** (par exemple Firebase Firestore + Storage + Auth, ou Supabase, avec un framework front moderne), avec pour chacune : avantages, limites, coût, ce que Clément aura à faire lui-même. Donner une recommandation.
+4. Une fois la stack choisie, proposer un **plan en étapes**, par exemple :
+   1. Mise en place du projet, connexion, déploiement automatique
+   2. Modèle de données + migration des données existantes, validée par Clément
+   3. Pages Scellés et Gradées (fonctionnel, design sobre)
+   4. Dashboard et métriques
+   5. Design : à partir des exemples fournis par Clément, pistes visuelles → validation sur le dashboard → généralisation
+   6. Plus tard : Vitrine
+5. **Attendre l'accord de Clément avant d'écrire du code.**
+
+## 10. Décisions prises (journal)
+
+**01/12/2026 — session 1**
+- **Stack retenue : option A**, Firebase complet sur le projet existant `pokemon-tracker-f4f67` (l'ancienne Realtime Database reste intacte à côté).
+  - Front : React + TypeScript + Vite + Tailwind CSS v4, react-router.
+  - Données : Cloud Firestore (région Europe, `europe-west1`), cache local persistant (hors ligne).
+  - Images : Cloud Storage for Firebase, bucket en **`us-central1`** (seule région couverte par le quota gratuit de 5 Go).
+  - Connexion : Google. Accès limité à l'UID de Clément par les règles `firestore.rules` / `storage.rules` (collées dans la console Firebase ; garder les fichiers du repo comme référence).
+  - Offre **Blaze** activée par Clément avec une alerte budget à 1 €.
+  - Hébergement : GitHub Pages, déployé par GitHub Actions (`.github/workflows/deploy.yml`) à chaque push sur `main`. L'ancienne v2.8 est publiée sous `/v2/` jusqu'à validation de la migration.
+- **Modèle de données** : une fiche Firestore par item sous `users/{uid}/…` (jamais de réécriture globale de la collection). Prix marché avec date et source, pour brancher `pokemon-monitor` plus tard. Instantané quotidien des valeurs pour les courbes.
+- **Le repo est public** : ne jamais y committer de données personnelles (export JSON, Excel, images, pack de migration). Le dossier `migration/` est ignoré par git.
+- **Constats sur les données (export du 01/12/2026)** : 71 scellés (181 unités, 6 140,10 € investis), 22 gradées (1 818 €). Le vrai historique des valeurs n'existait pas (l'ancienne courbe était reconstituée depuis `dateAjout`, toutes en oct.–nov. 2026) : l'historique démarre avec la migration. L'ancien export Excel comptait un prix marché manquant au prix d'achat (à ne pas reproduire). À nettoyer : note vide sur « Voltali Holo Holon Tower Research », champs manquants sur « PEZ ».
+
+### Plan des versions
+- 3.0 Socle : connexion, sécurité, synchro, déploiement auto ✅
+- 3.1 Modèle de données + migration (pack de migration, essai à blanc, décompte validé par Clément)
+- 3.2 Scellés
+- 3.3 Cartes gradées
+- 3.4 Dashboard + historique quotidien
+- 3.5 Import/export Excel, sauvegarde complète (.zip), thème clair/sombre, finitions mobile
+- 3.6 Design (pistes visuelles → validation sur le dashboard → généralisation)
+- Plus tard : Vitrine (de zéro), prix `pokemon-monitor`
+
+### Tests
+- Émulateurs Firebase en local : `firebase emulators:start --project pokemon-tracker-f4f67 --only auth,firestore,storage`, puis `VITE_USE_EMULATORS=1 npm run dev`. En mode émulateur, `window.__testSignIn(email)` connecte sans la fenêtre Google (développement uniquement).

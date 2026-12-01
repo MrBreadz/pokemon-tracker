@@ -1,0 +1,8 @@
+node_modules
+dist
+*.local
+.firebase
+*-debug.log
+# Données personnelles : ne jamais publier (repo public)
+migration/
+*.zip

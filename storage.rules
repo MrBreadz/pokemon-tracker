@@ -1,0 +1,18 @@
+rules_version = '2';
+
+// Seul le compte de Clément peut lire et écrire ses images (max 10 Mo, images uniquement).
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isOwner() {
+      return request.auth != null && request.auth.uid == 'OWNER_UID';
+    }
+
+    match /users/{uid}/{allPaths=**} {
+      allow read: if isOwner() && uid == request.auth.uid;
+      allow write: if isOwner() && uid == request.auth.uid
+        && (request.resource == null
+            || (request.resource.size < 10 * 1024 * 1024
+                && request.resource.contentType.matches('image/.*')));
+    }
+  }
+}

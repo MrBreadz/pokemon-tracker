@@ -4,7 +4,7 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     function isOwner() {
-      return request.auth != null && request.auth.uid == 'OWNER_UID';
+      return request.auth != null && request.auth.uid == 'bWh4ZxPVdkbknqjkTuFaraZ3yQh1';
     }
 
     match /users/{uid}/{allPaths=**} {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.7.2 — Axe des montants et Top 10 (3 décembre 2026)
+
+- Courbe d'évolution : axe des montants à droite (graduations rondes, ex. 0 € · 5 k€ · 10 k€ · 15 k€) et lignes de grille alignées sur ces graduations ; s'adapte à la période choisie.
+- « Les plus précieux » : Top 10 numéroté (au lieu du Top 5 / Top 8).
+- 6 derniers ajouts pour garder le bas du dashboard aligné.
+
 ## 3.7.1 — Retours de Clément (3 décembre 2026)
 
 - Mobile : la barre d'onglets ne se décale plus quand la barre du navigateur se masque (elle remonte au-dessus de la zone de sécurité de l'iPhone au lieu de s'agrandir).

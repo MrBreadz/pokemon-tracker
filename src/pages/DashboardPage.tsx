@@ -26,7 +26,6 @@ export default function DashboardPage() {
   const navigate = useNavigate()
   const { sealed, graded, loading } = useCollections()
   const history = useHistory(user!.uid)
-  const [showTop8, setShowTop8] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
 
   const t = useMemo(() => collectionTotals(sealed, graded), [sealed, graded])
@@ -34,8 +33,8 @@ export default function DashboardPage() {
   const cats = useMemo(() => byCategory(sealed, graded), [sealed, graded])
   const langs = useMemo(() => byLanguage(sealed, graded), [sealed, graded])
   const gradeurs = useMemo(() => byGradeur(graded), [graded])
-  const top = useMemo(() => topItems(sealed, graded, 8), [sealed, graded])
-  const recent = useMemo(() => recentItems(sealed, graded, 4), [sealed, graded])
+  const top = useMemo(() => topItems(sealed, graded, 10), [sealed, graded])
+  const recent = useMemo(() => recentItems(sealed, graded, 6), [sealed, graded])
 
   const firstName = user?.displayName?.split(' ')[0] ?? ''
   const langTotal = langs.reduce((s, x) => s + x.value, 0)
@@ -148,14 +147,13 @@ export default function DashboardPage() {
               <div className="flex items-center gap-2.5">
                 <Icon d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
                 <h2 className="flex-1 text-sm font-semibold">Les plus précieux</h2>
-                <button type="button" onClick={() => setShowTop8((v) => !v)} className="text-xs font-semibold text-accent hover:underline">
-                  {showTop8 ? 'Top 5' : 'Top 8'}
-                </button>
+                <span className="rounded-full bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-accent">Top 10</span>
               </div>
               <ol className="mt-3.5 flex flex-col gap-2">
-                {top.slice(0, showTop8 ? 8 : 5).map((it) => (
+                {top.map((it, k) => (
                   <li key={it.kind + it.id}>
-                    <button type="button" onClick={() => open(it.kind, it.id)} className="flex w-full items-center gap-3 rounded-full bg-tile/85 py-1.5 pr-3.5 pl-1.5 text-left ring-accent/30 transition hover:bg-accent-soft hover:ring-1">
+                    <button type="button" onClick={() => open(it.kind, it.id)} className="flex w-full items-center gap-2.5 rounded-full bg-tile/85 py-1.5 pr-3.5 pl-2.5 text-left ring-accent/30 transition hover:bg-accent-soft hover:ring-1">
+                      <span className="w-4 shrink-0 text-center text-[11px] font-semibold text-text-3 tabular-nums">{k + 1}</span>
                       <ItemImage image={it.image} className="size-9 shrink-0 rounded-full" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[13px] font-semibold">{it.nom}</span>

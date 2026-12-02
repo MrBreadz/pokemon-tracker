@@ -29,16 +29,21 @@ export function EvolutionChart({ points }: { points: Snapshot[] }) {
   const scale = useMemo(() => {
     if (!data.length) return null
     const vals = data.flatMap((p) => [p.marche, p.investi])
-    let lo = Math.min(...vals)
-    let hi = Math.max(...vals)
-    const pad = Math.max((hi - lo) * 0.12, hi * 0.04, 1)
-    lo -= pad
-    hi += pad
+    const min = Math.min(...vals)
+    const max = Math.max(...vals)
+    // Graduations « rondes » (1, 2, 2,5 ou 5 × 10^n) pour l'axe des montants
+    const raw = Math.max((max - min) / 4, max * 0.02, 1)
+    const mag = 10 ** Math.floor(Math.log10(raw))
+    const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw)!
+    const lo = Math.max(0, Math.floor((min - step * 0.15) / step) * step)
+    const hi = Math.ceil((max + step * 0.15) / step) * step
+    const ticks: number[] = []
+    for (let v = lo; v <= hi + step / 2; v += step) ticks.push(v)
     const t0 = dateMs(data[0].date)
     const t1 = dateMs(data[data.length - 1].date)
     const x = (d: string) => (t1 === t0 ? W : ((dateMs(d) - t0) / (t1 - t0)) * W)
     const y = (v: number) => H - ((v - lo) / (hi - lo)) * H
-    return { x, y }
+    return { x, y, ticks }
   }, [data])
 
   const line = (key: 'marche' | 'investi') =>
@@ -72,9 +77,13 @@ export function EvolutionChart({ points }: { points: Snapshot[] }) {
         </div>
       </div>
 
-      <div className="relative mt-3.5 h-[150px] rounded-[14px] bg-[repeating-linear-gradient(to_top,var(--grid-line)_0_1px,transparent_1px_37px)]">
+      <div className="mt-3.5 flex gap-2">
+      <div className={`relative h-[150px] min-w-0 flex-1 rounded-[14px] ${data.length > 1 ? '' : 'bg-[repeating-linear-gradient(to_top,var(--grid-line)_0_1px,transparent_1px_37px)]'}`}>
         {scale && data.length > 1 && (
           <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" aria-hidden>
+            {scale.ticks.map((t) => (
+              <line key={t} x1="0" x2={W} y1={scale.y(t)} y2={scale.y(t)} stroke="var(--grid-line)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            ))}
             <defs>
               <linearGradient id="evo-fill" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0" stopColor="#2f3ee8" stopOpacity=".18" />
@@ -118,8 +127,19 @@ export function EvolutionChart({ points }: { points: Snapshot[] }) {
           </p>
         )}
       </div>
+      {/* Axe des montants, à droite */}
+      {scale && data.length > 1 && (
+        <div className="relative h-[150px] w-12 shrink-0" aria-hidden>
+          {scale.ticks.map((t) => (
+            <span key={t} className="absolute right-0 -translate-y-1/2 text-[10px] whitespace-nowrap text-text-3 tabular-nums" style={{ top: `${(scale.y(t) / H) * 100}%` }}>
+              {euroCompact(t)}
+            </span>
+          ))}
+        </div>
+      )}
+      </div>
       {data.length > 1 && (
-        <div className="mt-1.5 flex justify-between text-[11px] text-text-3">
+        <div className="mt-1.5 mr-14 flex justify-between gap-3 text-[11px] text-text-3">
           <span>{fmtDayYear(data[0].date)}</span>
           {demoUntil && <span className="text-warning">Avant le {fmtDayYear(demoUntil)} : données de démonstration</span>}
           <span>{fmtDayYear(data[data.length - 1].date)}</span>

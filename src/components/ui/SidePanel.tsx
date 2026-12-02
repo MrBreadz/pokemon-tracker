@@ -23,8 +23,8 @@ export default function SidePanel({ open, title, onClose, children, footer }: {
   if (!open) return null
   return (
     <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="absolute inset-0 bg-black/30" onClick={onClose} />
-      <div className="absolute inset-y-0 right-0 flex w-full flex-col bg-surface shadow-xl md:w-[460px] md:border-l md:border-border">
+      <div className="absolute inset-0 bg-[#141826]/25 backdrop-blur-[2px]" onClick={onClose} />
+      <div className="absolute inset-y-0 right-0 flex w-full flex-col bg-surface-solid shadow-xl md:w-[460px] md:border-l md:border-border">
         <header className="flex items-center justify-between border-b border-border px-5 py-4">
           <h2 className="truncate text-base font-semibold">{title}</h2>
           <button type="button" onClick={onClose} className="rounded-md px-2 py-1 text-sm text-text-2 hover:bg-text/5" aria-label="Fermer">

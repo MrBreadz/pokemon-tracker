@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { useAuth } from '../../lib/auth'
 import { updateItem, useCollections } from '../../lib/data/collections'
 import { euro, itemPL, pct, reventeStats, sealedStats, signedEuro } from '../../lib/calc'
@@ -43,6 +44,16 @@ export default function SealedPage() {
   const [view, setViewState] = useState<View>(readView)
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'nom', dir: 1 })
   const [editing, setEditing] = useState<{ open: boolean; id: string | null }>({ open: false, id: null })
+  const [params, setParams] = useSearchParams()
+
+  // Liens directs depuis le dashboard : ?ajouter=1 ou ?ouvrir=<id>
+  useEffect(() => {
+    const add = params.get('ajouter')
+    const id = params.get('ouvrir')
+    if (!add && !id) return
+    setEditing({ open: true, id: add ? null : id })
+    setParams({}, { replace: true })
+  }, [params, setParams])
 
   const setView = (v: View) => {
     setViewState(v)
@@ -86,6 +97,11 @@ export default function SealedPage() {
     setSort((s) => (s.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: key === 'nom' || key === 'type' || key === 'langue' ? 1 : -1 }))
 
   const selectCls = 'rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-accent'
+
+  // Pas de chiffres à 0 € pendant le chargement : on attend les vraies données.
+  if (loading) {
+    return <p className="py-20 text-center text-sm text-text-3" role="status">Chargement…</p>
+  }
 
   return (
     <section>

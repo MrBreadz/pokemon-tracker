@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.4 — Dashboard et nouveau style (2 décembre 2026)
+
+- Nouveau style validé sur maquette : menu en pastilles en haut (barre d'onglets flottante sur mobile), fond dégradé pêche / lavande / menthe, cartes en verre, police Inter (embarquée, fonctionne hors ligne), accent bleu.
+- Dashboard :
+  - slider automatique des cartes gradées « vedette » (★), ou des 6 plus chères si aucune n'est cochée ; pause au survol, flèches, lecture / pause, vignettes avec progression ; respecte le réglage « réduire les animations » ;
+  - analyse : valeur marché (avec investi), plus-value latente (hors prix manquants), revente ;
+  - courbe d'évolution valeur marché / investi (1 M, 6 M, tout) avec infobulle ;
+  - les plus précieux (top 5 / top 8), valeur par catégorie, camemberts creux par langue et par gradeur, derniers ajouts ;
+  - un clic sur un item ouvre directement sa fiche ; bouton « Ajouter un item » (scellé ou carte gradée).
+- Relevé quotidien automatique des valeurs (`users/{uid}/history/AAAA-MM-JJ`), uniquement à partir de données confirmées par le serveur : c'est ce qui alimente la courbe.
+- Montants ronds affichés sans décimales (« 11 813 € »).
+- Scellés / Gradées : plus de chiffres à 0 € pendant le chargement.
+- Mode sombre automatique désactivé en attendant le vrai mode sombre.
+
 ## 3.3 — Page Cartes gradées (2 décembre 2026)
 
 - Liste des cartes gradées en direct et hors ligne, sur le même principe que les scellés.

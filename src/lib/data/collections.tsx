@@ -8,6 +8,8 @@ import {
   setDoc,
   updateDoc,
   type DocumentData,
+  type QueryDocumentSnapshot,
+  type QuerySnapshot,
 } from 'firebase/firestore'
 import { db } from '../firebase'
 import { trackWrite } from '../sync'
@@ -20,9 +22,11 @@ type CollectionsValue = {
   sealed: SealedItem[]
   graded: GradedItem[]
   loading: boolean
+  /** true quand les deux listes ont été confirmées par le serveur (pas seulement le cache local) */
+  synced: boolean
 }
 
-const Ctx = createContext<CollectionsValue>({ sealed: [], graded: [], loading: true })
+const Ctx = createContext<CollectionsValue>({ sealed: [], graded: [], loading: true, synced: false })
 
 /**
  * Écoute en direct les collections de l'utilisateur. Grâce au cache local de
@@ -32,15 +36,19 @@ const Ctx = createContext<CollectionsValue>({ sealed: [], graded: [], loading: t
 export function CollectionsProvider({ uid, children }: { uid: string; children: ReactNode }) {
   const [sealed, setSealed] = useState<SealedItem[] | null>(null)
   const [graded, setGraded] = useState<GradedItem[] | null>(null)
+  const [fromServer, setFromServer] = useState({ sealed: false, graded: false })
 
   useEffect(() => {
     const map = (d: DocumentData, id: string) => ({ ...d, id })
-    const u1 = onSnapshot(collection(db, 'users', uid, 'sealed'), (s) =>
-      setSealed(s.docs.map((d) => map(d.data(), d.id) as SealedItem)),
-    )
-    const u2 = onSnapshot(collection(db, 'users', uid, 'graded'), (s) =>
-      setGraded(s.docs.map((d) => map(d.data(), d.id) as GradedItem)),
-    )
+    const opts = { includeMetadataChanges: true } as const
+    const u1 = onSnapshot(collection(db, 'users', uid, 'sealed'), opts, (s: QuerySnapshot) => {
+      setSealed(s.docs.map((d: QueryDocumentSnapshot) => map(d.data(), d.id) as SealedItem))
+      setFromServer((f) => (f.sealed === !s.metadata.fromCache ? f : { ...f, sealed: !s.metadata.fromCache }))
+    })
+    const u2 = onSnapshot(collection(db, 'users', uid, 'graded'), opts, (s: QuerySnapshot) => {
+      setGraded(s.docs.map((d: QueryDocumentSnapshot) => map(d.data(), d.id) as GradedItem))
+      setFromServer((f) => (f.graded === !s.metadata.fromCache ? f : { ...f, graded: !s.metadata.fromCache }))
+    })
     return () => {
       u1()
       u2()
@@ -48,7 +56,14 @@ export function CollectionsProvider({ uid, children }: { uid: string; children: 
   }, [uid])
 
   return (
-    <Ctx.Provider value={{ sealed: sealed ?? [], graded: graded ?? [], loading: sealed === null || graded === null }}>
+    <Ctx.Provider
+      value={{
+        sealed: sealed ?? [],
+        graded: graded ?? [],
+        loading: sealed === null || graded === null,
+        synced: fromServer.sealed && fromServer.graded,
+      }}
+    >
       {children}
     </Ctx.Provider>
   )

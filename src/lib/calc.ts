@@ -19,14 +19,27 @@ export function controlTotals(sealed: Pick<SealedItem, 'prixAchat' | 'stock' | '
 }
 export type ControlTotals = ReturnType<typeof controlTotals>
 
-export const euro = (n: number) =>
-  new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }).format(n)
+const EUR0 = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
+const EUR2 = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+/** Montant en euros : sans décimales si le montant est rond (« 11 813 € »), sinon 2 décimales (« 6 140,10 € »). */
+export const euro = (n: number) => (Number.isInteger(Math.round(n * 100) / 100) ? EUR0 : EUR2).format(n)
+
+/** Montant compact pour les petits graphiques (« 3,2 k€ »). */
+export const euroCompact = (n: number) =>
+  n >= 1000 ? `${(n / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} k€` : `${Math.round(n)} €`
 
 export const pct = (n: number) =>
   new Intl.NumberFormat('fr-FR', { style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero' }).format(n)
 
 export const signedEuro = (n: number) =>
-  new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2, signDisplay: 'exceptZero' }).format(n)
+  new Intl.NumberFormat('fr-FR', {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: Number.isInteger(Math.round(n * 100) / 100) ? 0 : 2,
+    maximumFractionDigits: 2,
+    signDisplay: 'exceptZero',
+  }).format(n)
 
 /**
  * Stats d'une liste de scellés (suivent les filtres).
@@ -111,4 +124,81 @@ export function noteRank(note: string | null) {
   if (note === 'En cours') return -1
   const n = Number(note)
   return Number.isFinite(n) ? n : -1
+}
+
+// ---------------------------------------------------------------------------
+// Dashboard
+// ---------------------------------------------------------------------------
+
+/** Totaux de toute la collection (scellés + gradées). Prix manquants jamais comptés à 0 €. */
+export function collectionTotals(sealed: SealedItem[], graded: GradedItem[]) {
+  const s = sealedStats(sealed)
+  const g = gradedStats(graded)
+  const investiAvecPrix = s.marche - s.plusValue + (g.marche - g.plusValue)
+  const plusValue = r2(s.plusValue + g.plusValue)
+  return {
+    investi: r2(s.investi + g.investi),
+    marche: r2(s.marche + g.marche),
+    plusValue,
+    plusValuePct: investiAvecPrix > 0 ? plusValue / investiAvecPrix : null,
+    manquants: s.manquants + g.manquants,
+    sealedUnits: s.unites,
+    sealedFiches: s.fiches,
+    graded: g.cartes,
+    sealed: s,
+    gradedStats: g,
+  }
+}
+
+export type Slice = { label: string; value: number }
+
+/** Valeur marché par catégorie (types de scellés + « Cartes gradées »), regroupée au-delà de `max`. */
+export function byCategory(sealed: SealedItem[], graded: GradedItem[], max = 6): Slice[] {
+  const m = new Map<string, number>()
+  for (const i of sealed) if (i.prixMarche != null) m.set(i.type, (m.get(i.type) ?? 0) + i.prixMarche * i.stock)
+  const g = graded.reduce((s, i) => s + (i.prixMarche ?? 0), 0)
+  if (g > 0) m.set('Cartes gradées', g)
+  const all = [...m.entries()].map(([label, value]) => ({ label, value: r2(value) })).sort((a, b) => b.value - a.value)
+  if (all.length <= max + 1) return all
+  const rest = all.slice(max).reduce((s, x) => s + x.value, 0)
+  return [...all.slice(0, max), { label: 'Autres', value: r2(rest) }]
+}
+
+/** Valeur marché par langue. */
+export function byLanguage(sealed: SealedItem[], graded: GradedItem[]): Slice[] {
+  const m = new Map<string, number>()
+  for (const i of sealed) if (i.prixMarche != null) m.set(i.langue, (m.get(i.langue) ?? 0) + i.prixMarche * i.stock)
+  for (const i of graded) if (i.prixMarche != null) m.set(i.langue, (m.get(i.langue) ?? 0) + i.prixMarche)
+  return [...m.entries()].map(([label, value]) => ({ label, value: r2(value) })).sort((a, b) => b.value - a.value)
+}
+
+/** Nombre de cartes par gradeur (au-delà de `max`, regroupées dans « Autres »). */
+export function byGradeur(graded: GradedItem[], max = 3): Slice[] {
+  const m = new Map<string, number>()
+  for (const i of graded) m.set(i.gradeur, (m.get(i.gradeur) ?? 0) + 1)
+  const all = [...m.entries()].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value || a.label.localeCompare(b.label))
+  if (all.length <= max + 1) return all
+  const rest = all.slice(max)
+  return [...all.slice(0, max), { label: rest.map((r) => r.label).join(' · '), value: rest.reduce((s, x) => s + x.value, 0) }]
+}
+
+export type TopItem = { id: string; kind: 'sealed' | 'graded'; nom: string; detail: string; prix: number; image: SealedItem['image'] }
+
+/** Items les plus chers (prix marché unitaire). */
+export function topItems(sealed: SealedItem[], graded: GradedItem[], n = 8): TopItem[] {
+  const all: TopItem[] = [
+    ...sealed.filter((i) => i.prixMarche != null).map((i) => ({ id: i.id, kind: 'sealed' as const, nom: i.nom, detail: `${i.type} · ${i.langue}${i.stock > 1 ? ` · ×${i.stock}` : ''}`, prix: i.prixMarche!, image: i.image })),
+    ...graded.filter((i) => i.prixMarche != null).map((i) => ({ id: i.id, kind: 'graded' as const, nom: i.nom, detail: `${i.gradeur}${i.note ? ' ' + i.note : ''} · ${i.langue}`, prix: i.prixMarche!, image: i.image })),
+  ]
+  return all.sort((a, b) => b.prix - a.prix).slice(0, n)
+}
+
+/** Derniers ajouts (date d'ajout décroissante). */
+export function recentItems(sealed: SealedItem[], graded: GradedItem[], n = 5) {
+  return [
+    ...sealed.map((i) => ({ id: i.id, kind: 'sealed' as const, nom: i.nom, date: i.dateAjout, detail: i.type, image: i.image })),
+    ...graded.map((i) => ({ id: i.id, kind: 'graded' as const, nom: i.nom, date: i.dateAjout, detail: `${i.gradeur}${i.note ? ' ' + i.note : ''}`, image: i.image })),
+  ]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, n)
 }

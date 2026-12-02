@@ -6,6 +6,8 @@ import { exportExcel } from '../lib/io/excel'
 import { downloadBackup, type BackupResult } from '../lib/io/backup'
 import { APP_VERSION } from '../version'
 import { useTheme, type ThemePref } from '../lib/theme'
+import { useHistory } from '../lib/history'
+import { DEMO_START, deleteDemoHistory, generateDemoHistory } from '../lib/demoHistory'
 
 const btn = 'inline-flex h-10 items-center justify-center gap-2 rounded-full border border-edge bg-tile/85 px-4 text-sm font-medium transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent disabled:opacity-50'
 
@@ -13,6 +15,27 @@ export default function SettingsPage() {
   const { user, logOut, isAnonymous } = useAuth()
   const { sealed, graded, loading } = useCollections()
   const { pref, setPref } = useTheme()
+  const history = useHistory(user!.uid)
+  const demoCount = history?.filter((h) => h.demo).length ?? 0
+  const realCount = history?.filter((h) => !h.demo).length ?? 0
+  const [demo, setDemo] = useState<{ busy: boolean; msg?: string; error?: string }>({ busy: false })
+
+  async function onDemo(action: 'add' | 'remove') {
+    if (!navigator.onLine) return setDemo({ busy: false, error: 'Connexion nécessaire.' })
+    setDemo({ busy: true })
+    try {
+      if (action === 'add') {
+        const n = await generateDemoHistory(user!.uid, history ?? [])
+        setDemo({ busy: false, msg: `${n} points de démonstration ajoutés (un par semaine depuis le 01/09/2024).` })
+      } else {
+        const n = await deleteDemoHistory(user!.uid)
+        setDemo({ busy: false, msg: `${n} points de démonstration supprimés. Tes vrais relevés sont intacts.` })
+      }
+    } catch (e) {
+      console.error(e)
+      setDemo({ busy: false, error: e instanceof Error && e.message === 'no-real-history' ? 'Il faut au moins un vrai relevé (ouvre le dashboard une fois).' : 'L’opération a échoué. Réessaie.' })
+    }
+  }
   const [excelBusy, setExcelBusy] = useState(false)
   const [backup, setBackup] = useState<{ busy: boolean; label?: string; result?: BackupResult; error?: string }>({ busy: false })
 
@@ -98,6 +121,30 @@ export default function SettingsPage() {
           </p>
         )}
         {backup.error && <p className="mt-3 text-xs text-negative">{backup.error}</p>}
+      </div>
+
+      <div className="glass mt-4 p-5">
+        <h2 className="text-sm font-semibold">Historique de démonstration</h2>
+        <p className="mt-1 text-sm text-text-2">
+          Remplit la courbe d’évolution avec des valeurs fictives depuis le {new Date(DEMO_START + 'T12:00:00').toLocaleDateString('fr-FR')}, qui rejoignent tes vraies valeurs.
+          Ces points sont signalés dans la courbe et se suppriment d’un clic. Tes vrais relevés ({realCount}) ne sont jamais modifiés.
+        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          {demoCount === 0 ? (
+            <button type="button" onClick={() => onDemo('add')} disabled={demo.busy || !history} className={btn}>
+              {demo.busy ? 'Génération…' : 'Générer l’historique de démonstration'}
+            </button>
+          ) : (
+            <>
+              <span className="text-sm text-text-2">{demoCount} points de démonstration en place.</span>
+              <button type="button" onClick={() => onDemo('remove')} disabled={demo.busy} className={btn}>
+                {demo.busy ? 'Suppression…' : 'Supprimer l’historique de démonstration'}
+              </button>
+            </>
+          )}
+        </div>
+        {demo.msg && <p className="mt-3 text-xs text-positive" role="status">{demo.msg}</p>}
+        {demo.error && <p className="mt-3 text-xs text-negative">{demo.error}</p>}
       </div>
 
       <div className="glass mt-4 p-5">

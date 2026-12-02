@@ -6,11 +6,12 @@ import type { Snapshot } from '../../lib/history'
 // Courbe d'évolution (valeur marché + investi), un point par jour
 // ---------------------------------------------------------------------------
 
-type Period = '1M' | '6M' | 'ALL'
-const PERIODS: [Period, string][] = [['1M', '1 M'], ['6M', '6 M'], ['ALL', 'Tout']]
+type Period = '1M' | '6M' | '1Y' | 'ALL'
+const PERIODS: [Period, string][] = [['1M', '1 M'], ['6M', '6 M'], ['1Y', '1 an'], ['ALL', 'Tout']]
 const DAY = 86400000
 const dateMs = (d: string) => new Date(d + 'T12:00:00').getTime()
 const fmtDay = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })
+const fmtDayYear = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })
 
 export function EvolutionChart({ points }: { points: Snapshot[] }) {
   const [period, setPeriod] = useState<Period>('6M')
@@ -19,7 +20,7 @@ export function EvolutionChart({ points }: { points: Snapshot[] }) {
   const data = useMemo(() => {
     if (period === 'ALL' || !points.length) return points
     const last = dateMs(points[points.length - 1].date)
-    const from = last - (period === '1M' ? 31 : 183) * DAY
+    const from = last - (period === '1M' ? 31 : period === '6M' ? 183 : 366) * DAY
     return points.filter((p) => dateMs(p.date) >= from)
   }, [points, period])
 
@@ -44,6 +45,8 @@ export function EvolutionChart({ points }: { points: Snapshot[] }) {
     scale ? data.map((p, k) => `${k ? 'L' : 'M'}${scale.x(p.date).toFixed(1)} ${scale.y(p[key]).toFixed(1)}`).join(' ') : ''
 
   const h = hover != null ? data[hover] : data[data.length - 1]
+  // Premier vrai relevé, si la période affichée contient des points de démonstration
+  const demoUntil = data.some((p) => p.demo) ? data.find((p) => !p.demo)?.date : undefined
 
   return (
     <section className="glass p-[18px]" aria-label="Évolution de la valeur">
@@ -89,7 +92,7 @@ export function EvolutionChart({ points }: { points: Snapshot[] }) {
             <span aria-hidden className="absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#b4b9f5] shadow-[0_0_0_6px_rgba(180,185,245,.25)]" style={{ left: `${(scale.x(h.date) / W) * 100}%`, top: `${(scale.y(h.investi) / H) * 100}%` }} />
             <div className="glass pointer-events-none absolute top-1 rounded-[10px] px-2.5 py-1.5" style={scale.x(h.date) / W > 0.6 ? { right: `${100 - (scale.x(h.date) / W) * 100 + 3}%` } : { left: `${(scale.x(h.date) / W) * 100 + 3}%` }}>
               <p className="text-xs font-semibold whitespace-nowrap tabular-nums">
-                {fmtDay(h.date)} · <span className="text-accent">{euro(h.marche)}</span> · <span className="text-text-2">{euro(h.investi)}</span>
+                {fmtDayYear(h.date)}{h.demo ? ' (démo)' : ''} · <span className="text-accent">{euro(h.marche)}</span> · <span className="text-text-2">{euro(h.investi)}</span>
               </p>
             </div>
           </>
@@ -117,8 +120,9 @@ export function EvolutionChart({ points }: { points: Snapshot[] }) {
       </div>
       {data.length > 1 && (
         <div className="mt-1.5 flex justify-between text-[11px] text-text-3">
-          <span>{fmtDay(data[0].date)}</span>
-          <span>{fmtDay(data[data.length - 1].date)}</span>
+          <span>{fmtDayYear(data[0].date)}</span>
+          {demoUntil && <span className="text-warning">Avant le {fmtDayYear(demoUntil)} : données de démonstration</span>}
+          <span>{fmtDayYear(data[data.length - 1].date)}</span>
         </div>
       )}
     </section>

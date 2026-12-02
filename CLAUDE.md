@@ -167,7 +167,8 @@ Claude Code choisit et **propose** la stack (voir section 9), mais elle doit res
 - 3.4 Dashboard + historique quotidien ✅ (nouveau style appliqué à toute l'app via les tokens CSS ; relevés dans `users/{uid}/history/{AAAA-MM-JJ}`)
 - 3.5 Survols visibles, Scellés/Gradées dans le nouveau style, vue Stockage (WIP) ✅
 - 3.6 Import/export Excel (import en mode **fusion** : mise à jour des fiches reconnues + ajout des nouvelles, rien n'est supprimé ; aperçu avant validation), sauvegarde complète (.zip) ✅ — photos dans le zip : CORS du bucket à régler une fois (`storage.cors.json`, commande `gsutil cors set` dans Cloud Shell)
-- 3.7 Mode sombre, finitions mobile
+- 3.7 Mode sombre (« nuit bleutée », automatique + bouton, choix enregistré dans `users/{uid}.theme`), finitions mobile ✅
+- 3.7.1 Retours mobile/dashboard, filtre 1 an, historique de démonstration (`demo: true` dans `history`, généré depuis Réglages, supprimable), favicon ✅
 - Plus tard : Vitrine (de zéro), prix `pokemon-monitor`
 
 ### Tests

@@ -34,6 +34,7 @@
   --glass-border: rgba(255, 255, 255, 0.95);
   --glass-shadow: 0 1px 2px rgba(15, 20, 40, 0.04), 0 14px 36px rgba(60, 40, 110, 0.07);
   --glass-sub-bg: rgba(255, 255, 255, 0.85);
+  --glass-strong-bg: rgba(255, 255, 255, 0.82);
   --glow-1: #ffe2d2;
   --glow-2: #e4ddff;
   --glow-3: #d9f2ea;
@@ -66,6 +67,7 @@
   --glass-border: rgba(255, 255, 255, 0.09);
   --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 40px rgba(0, 0, 0, 0.35);
   --glass-sub-bg: rgba(255, 255, 255, 0.05);
+  --glass-strong-bg: rgba(21, 26, 46, 0.82);
   --glow-1: rgba(255, 140, 100, 0.16);
   --glow-2: rgba(120, 100, 255, 0.24);
   --glow-3: rgba(60, 200, 160, 0.12);
@@ -128,6 +130,12 @@ html.theme-init * {
     box-shadow: var(--glass-shadow);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
+  }
+  /* Variante plus opaque et plus floue (bulles posées sur une image) */
+  .glass-strong {
+    background: var(--glass-strong-bg);
+    backdrop-filter: blur(28px) saturate(160%);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
   }
   .glass-sub {
     background: var(--glass-sub-bg);

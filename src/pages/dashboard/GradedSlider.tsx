@@ -4,7 +4,7 @@ import { euro, itemPL, pct, signedEuro } from '../../lib/calc'
 import { imageSrc } from '../../lib/images'
 import type { GradedItem } from '../../lib/types'
 
-const DELAY = 4500
+const DELAY = 7000
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -83,7 +83,7 @@ export default function GradedSlider({ graded }: { graded: GradedItem[] }) {
         ))}
 
         {/* Valeur marché de la carte affichée */}
-        <div className="glass absolute top-[60%] right-0 hidden w-[172px] rounded-2xl p-2.5 md:block" aria-live="polite">
+        <div className="glass glass-strong absolute top-[60%] right-0 hidden w-[172px] rounded-2xl p-2.5 md:block" aria-live="polite">
           <div className="flex items-center gap-1.5">
             <span className="grid size-[22px] place-items-center rounded-full bg-accent-soft">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="text-accent" aria-hidden>

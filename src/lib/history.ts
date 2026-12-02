@@ -19,6 +19,8 @@ export type Snapshot = {
   gradedMarche: number
   sealedUnits: number
   graded: number
+  /** point de démonstration (historique fictif avant le premier vrai relevé) */
+  demo?: boolean
 }
 
 function toSnapshot(sealed: SealedItem[], graded: GradedItem[]): Snapshot {

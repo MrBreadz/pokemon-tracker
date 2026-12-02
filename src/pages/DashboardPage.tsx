@@ -35,7 +35,7 @@ export default function DashboardPage() {
   const langs = useMemo(() => byLanguage(sealed, graded), [sealed, graded])
   const gradeurs = useMemo(() => byGradeur(graded), [graded])
   const top = useMemo(() => topItems(sealed, graded, 8), [sealed, graded])
-  const recent = useMemo(() => recentItems(sealed, graded, 5), [sealed, graded])
+  const recent = useMemo(() => recentItems(sealed, graded, 4), [sealed, graded])
 
   const firstName = user?.displayName?.split(' ')[0] ?? ''
   const langTotal = langs.reduce((s, x) => s + x.value, 0)
@@ -81,7 +81,7 @@ export default function DashboardPage() {
         {/* Gauche : slider + derniers ajouts */}
         <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-6">
           <GradedSlider graded={graded} />
-          <section className="glass p-[18px]" aria-label="Derniers ajouts">
+          <section className="glass flex-1 p-[18px]" aria-label="Derniers ajouts">
             <div className="flex items-center gap-2.5">
               <Icon d="M12 8v4l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0" />
               <h2 className="text-sm font-semibold">Derniers ajouts</h2>
@@ -143,7 +143,7 @@ export default function DashboardPage() {
 
           <EvolutionChart points={history ?? []} />
 
-          <div className="flex flex-wrap gap-5">
+          <div className="flex flex-1 flex-wrap gap-5">
             <section className="glass min-w-0 flex-[1_1_280px] p-[18px]" aria-label="Les plus précieux">
               <div className="flex items-center gap-2.5">
                 <Icon d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
@@ -171,7 +171,7 @@ export default function DashboardPage() {
 
             <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-5">
               <CategoryBars slices={cats} />
-              <div className="grid grid-cols-2 gap-5">
+              <div className="grid flex-1 grid-cols-2 gap-5">
                 <Donut
                   title="Par langue"
                   slices={langs}

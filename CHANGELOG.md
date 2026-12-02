@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.7.1 — Retours de Clément (3 décembre 2026)
+
+- Mobile : la barre d'onglets ne se décale plus quand la barre du navigateur se masque (elle remonte au-dessus de la zone de sécurité de l'iPhone au lieu de s'agrandir).
+- Dashboard : bulle « Valeur marché » du carrousel plus opaque et plus floutée ; carrousel plus lent (7 s par carte) ; bas des deux colonnes aligné (4 derniers ajouts, colonnes étirées à la même hauteur).
+- Courbe d'évolution : nouveau filtre **1 an** (1 M, 6 M, 1 an, Tout) ; l'infobulle affiche l'année.
+- **Historique de démonstration** (Réglages) : un point par semaine depuis le 01/09/2024, qui rejoint les vraies valeurs ; signalé dans la courbe (« données de démonstration », « (démo) » dans l'infobulle), supprimable d'un clic, sans jamais toucher aux vrais relevés.
+- Nouveau favicon (logo de l'app) et icône pour l'écran d'accueil de l'iPhone.
+
 ## 3.6.3 — Retrait de l'ancienne app (3 décembre 2026)
 
 - Compte Google associé par Clément : la connexion fonctionne sur ordinateur et téléphone.

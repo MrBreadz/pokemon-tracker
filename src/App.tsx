@@ -6,6 +6,7 @@ import DeniedPage from './pages/DeniedPage'
 import DashboardPage from './pages/DashboardPage'
 import SettingsPage from './pages/SettingsPage'
 import MigrationPage from './pages/MigrationPage'
+import ImportPage from './pages/ImportPage'
 import SealedPage from './pages/sealed/SealedPage'
 import GradedPage from './pages/graded/GradedPage'
 
@@ -30,6 +31,7 @@ export default function App() {
         <Route path="gradees" element={<GradedPage />} />
         <Route path="reglages" element={<SettingsPage />} />
         <Route path="reglages/migration" element={<MigrationPage />} />
+        <Route path="reglages/import" element={<ImportPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

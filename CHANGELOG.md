@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.6 — Import / export Excel et sauvegarde complète (2 décembre 2026)
+
+- Réglages → **Données** : trois outils.
+- **Export Excel** : feuilles Scellés, Gradées et Résumé (en-têtes colorés, première ligne figée). Un prix marché manquant reste une cellule vide (jamais 0 ni le prix d'achat). Une colonne ID permet de réimporter sans ambiguïté.
+- **Import Excel en mode fusion** (choix de Clément) : les lignes reconnues (colonne ID, sinon même nom + même type / gradeur) mettent à jour leur fiche, les nouvelles sont ajoutées, **rien n'est supprimé**, les photos sont conservées. Aperçu détaillé avant validation (à ajouter / à modifier avec l'ancienne et la nouvelle valeur / inchangés / lignes ignorées avec la raison) et avertissement avant d'écraser. Accepte aussi l'ancien export Excel de la v2.8. Réimporter le même fichier ne crée aucun doublon. La quantité à vendre reste plafonnée au stock.
+- Sécurité : l'import attend que la collection soit chargée depuis le serveur avant d'analyser un fichier (sinon tout serait vu comme nouveau).
+- **Sauvegarde complète (.zip)** : `collection.json` (scellés, gradées, historique des valeurs), dossier `photos/` et un LISEZ-MOI. Nécessite le réglage CORS du stockage (`storage.cors.json`) pour inclure les photos.
+- Page Réglages remise au nouveau style.
+
 ## 3.5 — Survols, pages dans le nouveau style, vue Stockage (2 décembre 2026)
 
 - Survols bien plus visibles partout : fond bleu clair (#e7e9fe) et liseré bleu au lieu du blanc sur blanc (lignes de tableau, cartes, listes du dashboard, menu, boutons −/+, prix, flèches du slider, vignettes, périodes de la courbe).

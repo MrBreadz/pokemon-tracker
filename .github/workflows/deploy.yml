@@ -29,14 +29,6 @@ jobs:
       - run: npm ci
       - run: npm run build
 
-      # L'ancienne version (v2.8) reste accessible sous /v2/ tant que la
-      # migration n'est pas validée.
-      - uses: actions/checkout@v4
-        with:
-          ref: archive-v2.8
-          path: old
-      - run: mkdir -p dist/v2 && cp -r old/index.html old/assets dist/v2/
-
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

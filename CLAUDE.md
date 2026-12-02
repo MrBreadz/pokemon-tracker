@@ -154,7 +154,7 @@ Claude Code choisit et **propose** la stack (voir section 9), mais elle doit res
   - Images : Cloud Storage for Firebase, bucket en **`us-central1`** (seule région couverte par le quota gratuit de 5 Go).
   - Connexion : Google. Accès limité à l'UID de Clément par les règles `firestore.rules` / `storage.rules` (collées dans la console Firebase ; garder les fichiers du repo comme référence).
   - Offre **Blaze** activée par Clément avec une alerte budget à 1 €.
-  - Hébergement : GitHub Pages, déployé par GitHub Actions (`.github/workflows/deploy.yml`) à chaque push sur `main`. L'ancienne v2.8 est publiée sous `/v2/` jusqu'à validation de la migration.
+  - Hébergement : GitHub Pages, déployé par GitHub Actions (`.github/workflows/deploy.yml`) à chaque push sur `main`. (L'ancienne v2.8 était publiée sous `/v2/` : retirée le 03/12/2026.)
 - **Modèle de données** : une fiche Firestore par item sous `users/{uid}/…` (jamais de réécriture globale de la collection). Prix marché avec date et source, pour brancher `pokemon-monitor` plus tard. Instantané quotidien des valeurs pour les courbes.
 - **Le repo est public** : ne jamais y committer de données personnelles (export JSON, Excel, images, pack de migration). Le dossier `migration/` est ignoré par git.
 - **Constats sur les données (export du 01/12/2026)** : 71 scellés (181 unités, 6 140,10 € investis), 22 gradées (1 818 €). Le vrai historique des valeurs n'existait pas (l'ancienne courbe était reconstituée depuis `dateAjout`, toutes en oct.–nov. 2026) : l'historique démarre avec la migration. L'ancien export Excel comptait un prix marché manquant au prix d'achat (à ne pas reproduire). À nettoyer : note vide sur « Voltali Holo Holon Tower Research », champs manquants sur « PEZ ».
@@ -190,4 +190,4 @@ Claude Code choisit et **propose** la stack (voir section 9), mais elle doit res
 - L'UID autorisé (`bWh4ZxPVdkbknqjkTuFaraZ3yQh1`) est un **compte anonyme** créé le 15/10/2026 par l'ancienne app (v2.8, `signInAnonymously`) : même origine + même projet Firebase → la nouvelle app a hérité de la session. Toutes les données sont sous `users/bWh4…`.
 - Solution (3.6.2) : **associer le compte Google de Clément à ce compte anonyme** (`linkWithPopup`) → même UID, rien à migrer, règles inchangées. Si le compte Google existe déjà comme utilisateur séparé (cas de la connexion sur téléphone le 03/12, UID `29vV…`, sans données), le supprimer d'abord dans la console Firebase (Authentication → Utilisateurs).
 - Ne jamais proposer « Se déconnecter » tant que le compte est anonyme.
-- L'ancienne app sous `/v2/` refait `signInAnonymously` : à supprimer une fois Clément sûr de ne plus en avoir besoin.
+- 03/12/2026 : association Google faite par Clément, connexion OK sur ordinateur et téléphone. L'ancienne app `/v2/` est retirée du déploiement (3.6.3).

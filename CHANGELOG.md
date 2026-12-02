@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.6.3 — Retrait de l'ancienne app (3 décembre 2026)
+
+- Compte Google associé par Clément : la connexion fonctionne sur ordinateur et téléphone.
+- L'ancienne app v2.8 n'est plus publiée sous `/v2/` (elle recréait des sessions anonymes). Son code reste sur la branche `archive-v2.8`.
+
 ## 3.6.2 — Association du compte Google (3 décembre 2026)
 
 - Découverte : l'ancienne app (v2.8) se connectait en anonyme sur la même adresse ; la nouvelle app a repris cette session anonyme (créée le 15/10/2026) et la collection a été migrée sous son identifiant. Cet accès n'existait que dans le navigateur de l'ordinateur.

@@ -88,7 +88,7 @@ export default function Layout() {
       </div>
 
       {/* Barre d'onglets (mobile) */}
-      <nav aria-label="Navigation principale" className="fixed inset-x-3 bottom-3 z-30 grid grid-cols-4 rounded-full border border-edge/95 bg-tile/80 p-1.5 pb-[max(.375rem,env(safe-area-inset-bottom))] shadow-[0_10px_30px_rgba(60,40,110,.15)] backdrop-blur-xl md:hidden">
+      <nav aria-label="Navigation principale" className="fixed inset-x-3 bottom-3 z-30 grid grid-cols-4 rounded-full border border-edge/95 bg-surface-solid/90 p-1.5 pb-[max(.375rem,env(safe-area-inset-bottom))] shadow-[0_10px_30px_rgba(60,40,110,.15)] backdrop-blur-xl md:hidden">
         {NAV.map((n) => (
           <NavLink
             key={n.to}

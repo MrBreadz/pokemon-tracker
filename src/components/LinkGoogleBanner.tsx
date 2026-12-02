@@ -14,7 +14,7 @@ export default function LinkGoogleBanner() {
   if (!isAnonymous && !done) return null
   if (done) {
     return (
-      <div className="glass mb-6 border-positive/30! bg-[#e4f4ea]/80! p-4 text-sm" role="status">
+      <div className="glass mb-6 border-positive/30! bg-positive-soft/80! p-4 text-sm" role="status">
         ✓ Ton compte Google est associé. Tu peux maintenant te connecter avec Google sur ton téléphone : même collection, mêmes données.
       </div>
     )

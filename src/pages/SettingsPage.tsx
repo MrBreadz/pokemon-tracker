@@ -5,12 +5,14 @@ import { useCollections } from '../lib/data/collections'
 import { exportExcel } from '../lib/io/excel'
 import { downloadBackup, type BackupResult } from '../lib/io/backup'
 import { APP_VERSION } from '../version'
+import { useTheme, type ThemePref } from '../lib/theme'
 
-const btn = 'inline-flex h-10 items-center justify-center gap-2 rounded-full border border-white bg-white/85 px-4 text-sm font-medium transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent disabled:opacity-50'
+const btn = 'inline-flex h-10 items-center justify-center gap-2 rounded-full border border-edge bg-tile/85 px-4 text-sm font-medium transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent disabled:opacity-50'
 
 export default function SettingsPage() {
   const { user, logOut, isAnonymous } = useAuth()
   const { sealed, graded, loading } = useCollections()
+  const { pref, setPref } = useTheme()
   const [excelBusy, setExcelBusy] = useState(false)
   const [backup, setBackup] = useState<{ busy: boolean; label?: string; result?: BackupResult; error?: string }>({ busy: false })
 
@@ -43,6 +45,25 @@ export default function SettingsPage() {
       <h1 className="text-[28px] font-semibold tracking-tight md:text-[30px]">Réglages</h1>
 
       <div className="glass mt-6 p-5">
+        <h2 className="text-sm font-semibold">Apparence</h2>
+        <p className="mt-1 text-sm text-text-2">« Automatique » suit le réglage de ton appareil. Ton choix est enregistré en ligne et s’applique sur tous tes appareils.</p>
+        <div role="radiogroup" aria-label="Thème" className="mt-4 inline-flex gap-0.5 rounded-full border border-edge bg-tile/60 p-1">
+          {([['system', 'Automatique'], ['light', 'Clair'], ['dark', 'Sombre']] as [ThemePref, string][]).map(([v, label]) => (
+            <button
+              key={v}
+              type="button"
+              role="radio"
+              aria-checked={pref === v}
+              onClick={() => setPref(v)}
+              className={`rounded-full px-4 py-2 text-[13px] transition-colors ${pref === v ? 'bg-pill font-semibold text-text shadow-[0_1px_3px_rgba(0,0,0,.08)]' : 'font-medium text-muted hover:bg-accent-soft hover:text-accent'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="glass mt-4 p-5">
         <h2 className="text-sm font-semibold">Données</h2>
         <p className="mt-1 text-sm text-text-2">Tout est déjà enregistré en ligne automatiquement. Ces outils servent à garder une copie chez toi ou à modifier en masse.</p>
 

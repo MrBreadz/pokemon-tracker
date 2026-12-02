@@ -93,7 +93,7 @@ export default function GradedPage() {
   const toggleSort = (key: SortKey) =>
     setSort((s) => (s.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: key === 'nom' || key === 'gradeur' || key === 'langue' ? 1 : -1 }))
 
-  const selectCls = 'h-10 rounded-full border border-white bg-white/80 px-4 text-sm outline-none backdrop-blur transition-colors hover:border-accent/40 hover:bg-white focus:border-accent'
+  const selectCls = 'h-10 rounded-full border border-edge bg-tile/80 px-4 text-sm outline-none backdrop-blur transition-colors hover:border-accent/40 hover:bg-tile focus:border-accent'
 
   // Pas de chiffres à 0 € pendant le chargement : on attend les vraies données.
   if (loading) {
@@ -115,7 +115,7 @@ export default function GradedPage() {
         </button>
       </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mt-6 kpi-row">
         <Kpi label="Valeur investie" value={euro(stats.investi)} sub={`${stats.cartes} cartes`} />
         <Kpi
           label="Valeur marché"
@@ -155,9 +155,9 @@ export default function GradedPage() {
         {filtersActive && (
           <button type="button" onClick={() => { setQ(''); setGradeur(''); setNote(''); setLangue('') }} className="rounded-full px-3 py-2 text-sm font-medium text-accent transition-colors hover:bg-accent-soft">Réinitialiser</button>
         )}
-        <div className="ml-auto flex gap-0.5 rounded-full border border-white bg-white/60 p-1 backdrop-blur" role="group" aria-label="Affichage">
+        <div className="ml-auto flex gap-0.5 rounded-full border border-edge bg-tile/60 p-1 backdrop-blur" role="group" aria-label="Affichage">
           {([['table', 'Tableau'], ['grid', 'Grille'], ['large', 'Vignettes']] as const).map(([v, label]) => (
-            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={`rounded-full px-3.5 py-1.5 text-[13px] transition-colors ${view === v ? 'bg-white font-semibold text-text shadow-[0_1px_3px_rgba(0,0,0,.08)]' : 'font-medium text-[#4a4f61] hover:bg-accent-soft hover:text-accent'}`}>
+            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={`rounded-full px-3.5 py-1.5 text-[13px] transition-colors ${view === v ? 'bg-pill font-semibold text-text shadow-[0_1px_3px_rgba(0,0,0,.08)]' : 'font-medium text-muted hover:bg-accent-soft hover:text-accent'}`}>
               {label}
             </button>
           ))}

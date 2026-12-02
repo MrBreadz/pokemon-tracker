@@ -30,7 +30,7 @@ export default function ItemImage({ image, size = 'thumb', className = '', alt =
       decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setBroken(true)}
-      className={`bg-white object-contain ${className}`}
+      className={`bg-[#ffffff] object-contain ${className}`}
     />
   )
 }

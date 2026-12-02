@@ -6,7 +6,7 @@ import { applyImport, planImport, type ImportPlan, type PlanRow } from '../lib/i
 
 const STATUS: Record<PlanRow['status'], { label: string; cls: string }> = {
   new: { label: 'Nouveau', cls: 'bg-accent text-white' },
-  update: { label: 'Modifié', cls: 'bg-[#ffe2cc] text-[#8a3c0b]' },
+  update: { label: 'Modifié', cls: 'bg-warn-soft text-warn-strong' },
   same: { label: 'Identique', cls: 'bg-text/[0.07] text-text-2' },
   error: { label: 'Ignoré', cls: 'bg-negative/10 text-negative' },
 }
@@ -85,7 +85,7 @@ export default function ImportPage() {
         {!synced ? (
           <p className="mt-3 text-sm text-text-2" role="status">Chargement de ta collection depuis le serveur… (nécessaire pour comparer le fichier)</p>
         ) : (
-        <label className={`mt-3 inline-flex h-10 cursor-pointer items-center rounded-full border border-white bg-white/85 px-4 text-sm font-medium transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent ${busy ? 'pointer-events-none opacity-50' : ''}`}>
+        <label className={`mt-3 inline-flex h-10 cursor-pointer items-center rounded-full border border-edge bg-tile/85 px-4 text-sm font-medium transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent ${busy ? 'pointer-events-none opacity-50' : ''}`}>
           <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = '' }} />
           {fileName ? 'Choisir un autre fichier…' : 'Choisir un fichier .xlsx…'}
         </label>
@@ -126,7 +126,7 @@ export default function ImportPage() {
               <input type="checkbox" checked={showSame} onChange={(e) => setShowSame(e.target.checked)} /> Afficher les lignes inchangées
             </label>
           </div>
-          <ul className="mt-2 max-h-[480px] divide-y divide-border overflow-y-auto rounded-2xl bg-white/70">
+          <ul className="mt-2 max-h-[480px] divide-y divide-border overflow-y-auto rounded-2xl bg-tile/70">
             {visible.map((r) => (
               <li key={`${r.sheet}-${r.row}`} className="px-4 py-3 text-sm">
                 <div className="flex flex-wrap items-center gap-2">

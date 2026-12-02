@@ -26,7 +26,7 @@ export default function DeniedPage() {
       <div className="glass w-full max-w-md p-7">
         <h1 className="text-xl font-semibold tracking-tight">Ce n’est pas le bon compte</h1>
         <p className="mt-3 text-sm text-text-2">Tu es connecté avec :</p>
-        <p className="mt-1 rounded-2xl bg-white/85 px-4 py-3 text-[15px] font-semibold break-all">{email}</p>
+        <p className="mt-1 rounded-2xl bg-tile/85 px-4 py-3 text-[15px] font-semibold break-all">{email}</p>
         <p className="mt-3 text-sm text-text-2">
           Ce compte n’a pas accès à la collection. Choisis le compte Google que tu utilises sur ton ordinateur.
         </p>
@@ -37,7 +37,7 @@ export default function DeniedPage() {
         <button
           type="button"
           onClick={logOut}
-          className="mt-2.5 h-11 w-full rounded-full border border-white bg-white/85 text-sm font-medium transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent"
+          className="mt-2.5 h-11 w-full rounded-full border border-edge bg-tile/85 text-sm font-medium transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent"
         >
           Se déconnecter
         </button>
@@ -50,7 +50,7 @@ export default function DeniedPage() {
             <code className="flex-1 truncate rounded-lg bg-text/5 px-3 py-2 font-mono">{uid}</code>
             <button
               type="button"
-              className="rounded-full border border-border bg-white px-3 py-2 font-medium hover:bg-accent-soft hover:text-accent"
+              className="rounded-full border border-border bg-tile px-3 py-2 font-medium hover:bg-accent-soft hover:text-accent"
               onClick={() => navigator.clipboard?.writeText(uid).then(() => setCopied(true))}
             >
               {copied ? 'Copié' : 'Copier'}

@@ -4,39 +4,95 @@
 /*
  * Direction visuelle validée le 02/12/2026 : structure « piste B » (menu en haut,
  * accent bleu, cartes en verre) sur le fond dégradé de la « piste A ».
- * Le mode sombre viendra plus tard : en attendant, l'app reste en clair.
+ * Mode sombre « nuit bleutée » (3.7) : même structure, fond bleu nuit avec les
+ * mêmes lueurs assombries, cartes en verre fumé.
+ * Le thème est porté par l'attribut data-theme="light|dark" sur <html>.
  */
 :root {
   --bg: #f3f1f6;
   --surface: rgba(255, 255, 255, 0.66);
   --surface-solid: #ffffff;
+  --tile: #ffffff; /* fonds « blancs » des pastilles, sous-cartes, champs */
+  --edge: #ffffff; /* bordures des éléments en verre */
+  --pill: #ffffff; /* pastille active (menu, vues, périodes) */
   --border: rgba(20, 24, 38, 0.09);
   --text: #141826;
   --text-2: #5d6274;
   --text-3: #8a8fa3;
+  --muted: #4a4f61;
   --accent: #2f3ee8;
   --accent-2: #2532c9;
   --accent-soft: #e7e9fe;
   --positive: #157347;
+  --positive-soft: #e4f4ea;
   --negative: #b42318;
   --warning: #b45309;
+  --warn-soft: #ffe2cc;
+  --warn-strong: #8a3c0b;
+  --grid-line: rgba(20, 24, 38, 0.06);
+  --glass-bg: rgba(255, 255, 255, 0.66);
+  --glass-border: rgba(255, 255, 255, 0.95);
+  --glass-shadow: 0 1px 2px rgba(15, 20, 40, 0.04), 0 14px 36px rgba(60, 40, 110, 0.07);
+  --glass-sub-bg: rgba(255, 255, 255, 0.85);
+  --glow-1: #ffe2d2;
+  --glow-2: #e4ddff;
+  --glow-3: #d9f2ea;
   color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0d1020;
+  --surface: rgba(24, 29, 54, 0.6);
+  --surface-solid: #151a2e;
+  --tile: rgba(255, 255, 255, 0.07);
+  --edge: rgba(255, 255, 255, 0.1);
+  --pill: rgba(255, 255, 255, 0.14);
+  --border: rgba(255, 255, 255, 0.09);
+  --text: #eef0f8;
+  --text-2: #a3a8bf;
+  --text-3: #7c829b;
+  --muted: #b5b9cc;
+  --accent: #7b86ff;
+  --accent-2: #5d69f5;
+  --accent-soft: rgba(123, 134, 255, 0.16);
+  --positive: #4ade80;
+  --positive-soft: rgba(74, 222, 128, 0.14);
+  --negative: #f87171;
+  --warning: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.16);
+  --warn-strong: #fcd34d;
+  --grid-line: rgba(255, 255, 255, 0.07);
+  --glass-bg: rgba(24, 29, 54, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 40px rgba(0, 0, 0, 0.35);
+  --glass-sub-bg: rgba(255, 255, 255, 0.05);
+  --glow-1: rgba(255, 140, 100, 0.16);
+  --glow-2: rgba(120, 100, 255, 0.24);
+  --glow-3: rgba(60, 200, 160, 0.12);
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-solid: var(--surface-solid);
+  --color-tile: var(--tile);
+  --color-edge: var(--edge);
+  --color-pill: var(--pill);
   --color-border: var(--border);
   --color-text: var(--text);
   --color-text-2: var(--text-2);
   --color-text-3: var(--text-3);
+  --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-2: var(--accent-2);
   --color-accent-soft: var(--accent-soft);
   --color-positive: var(--positive);
+  --color-positive-soft: var(--positive-soft);
   --color-negative: var(--negative);
   --color-warning: var(--warning);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-strong: var(--warn-strong);
   --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -50,29 +106,58 @@ body {
 body {
   min-height: 100dvh;
   background:
-    radial-gradient(60% 50% at 8% 0%, #ffe2d2 0%, rgba(255, 226, 210, 0) 70%),
-    radial-gradient(55% 55% at 95% 8%, #e4ddff 0%, rgba(228, 221, 255, 0) 70%),
-    radial-gradient(60% 50% at 55% 100%, #d9f2ea 0%, rgba(217, 242, 234, 0) 70%),
+    radial-gradient(60% 50% at 8% 0%, var(--glow-1) 0%, transparent 70%),
+    radial-gradient(55% 55% at 95% 8%, var(--glow-2) 0%, transparent 70%),
+    radial-gradient(60% 50% at 55% 100%, var(--glow-3) 0%, transparent 70%),
     var(--bg);
   background-attachment: fixed;
+  transition: background-color 0.3s ease;
+}
+
+/* Pas d'animation de couleurs au chargement (évite un flash) */
+html.theme-init * {
+  transition: none !important;
 }
 
 @layer components {
   /* Carte en verre : la brique de base de l'interface */
   .glass {
-    background: rgba(255, 255, 255, 0.66);
-    border: 1px solid rgba(255, 255, 255, 0.95);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
     border-radius: 22px;
-    box-shadow:
-      0 1px 2px rgba(15, 20, 40, 0.04),
-      0 14px 36px rgba(60, 40, 110, 0.07);
+    box-shadow: var(--glass-shadow);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
   }
   .glass-sub {
-    background: rgba(255, 255, 255, 0.85);
-    border: 1px solid #fff;
+    background: var(--glass-sub-bg);
+    border: 1px solid var(--edge);
     border-radius: 16px;
+  }
+  /* Rangée de KPI : grille sur grand écran, bande à faire défiler sur mobile */
+  .kpi-row {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  @media (max-width: 1023px) {
+    .kpi-row {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(168px, 46%);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      margin-inline: -1rem;
+      padding: 0.25rem 1rem 0.5rem;
+      scroll-padding-inline: 1rem;
+    }
+    .kpi-row::-webkit-scrollbar {
+      display: none;
+    }
+    .kpi-row > * {
+      scroll-snap-align: start;
+    }
   }
   .btn-primary {
     display: inline-flex;
@@ -84,4 +169,10 @@ body {
     color: #fff;
     font-weight: 600;
   }
+}
+
+/* Champs natifs (listes déroulantes, dates…) lisibles dans les deux thèmes */
+select option {
+  background: var(--surface-solid);
+  color: var(--text);
 }

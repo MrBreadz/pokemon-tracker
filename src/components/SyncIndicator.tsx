@@ -21,7 +21,8 @@ export default function SyncIndicator() {
   return (
     <span className="inline-flex items-center gap-2 text-xs font-medium text-text-2" title={title} aria-live="polite">
       <span className={`size-2 rounded-full ${color}`} aria-hidden />
-      {text}
+      {/* Sur petit écran : seulement la pastille (le texte reste lu par les lecteurs d'écran) */}
+      <span className="max-sm:sr-only">{text}</span>
     </span>
   )
 }

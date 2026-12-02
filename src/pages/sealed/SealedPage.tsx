@@ -97,7 +97,7 @@ export default function SealedPage() {
   const toggleSort = (key: SortKey) =>
     setSort((s) => (s.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: key === 'nom' || key === 'type' || key === 'langue' ? 1 : -1 }))
 
-  const selectCls = 'h-10 rounded-full border border-white bg-white/80 px-4 text-sm outline-none backdrop-blur transition-colors hover:border-accent/40 hover:bg-white focus:border-accent'
+  const selectCls = 'h-10 rounded-full border border-edge bg-tile/80 px-4 text-sm outline-none backdrop-blur transition-colors hover:border-accent/40 hover:bg-tile focus:border-accent'
 
   // Pas de chiffres à 0 € pendant le chargement : on attend les vraies données.
   if (loading) {
@@ -120,7 +120,7 @@ export default function SealedPage() {
       </div>
 
       {/* Stats (suivent les filtres) */}
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mt-6 kpi-row">
         <Kpi label="Valeur investie" value={euro(stats.investi)} sub={`${stats.unites} unités`} />
         <Kpi
           label="Valeur marché"
@@ -139,7 +139,7 @@ export default function SealedPage() {
       {/* KPIs revente (toute la collection) */}
       <div className="mt-6">
         <h2 className="text-sm font-semibold">Revente <span className="font-normal text-text-3">· toute la collection</span></h2>
-        <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="mt-3 kpi-row">
           <Kpi label="Items à vendre" value={revente.qte} sub={`${sealed.filter((i) => i.revente && i.qteRevente > 0).length} fiches`} />
           <Kpi label="Capital investi" value={euro(revente.capital)} sub="Achat × qté à vendre" />
           <Kpi label="Valeur marché revente" value={euro(revente.valeur)} sub="Prix d’achat si marché absent" />
@@ -175,7 +175,7 @@ export default function SealedPage() {
           aria-pressed={onlyResale}
           onClick={() => setOnlyResale((v) => !v)}
           className={`h-10 rounded-full border px-4 text-sm font-medium transition-colors ${
-            onlyResale ? 'border-accent bg-accent text-white' : 'border-white bg-white/80 text-[#4a4f61] hover:border-accent/40 hover:bg-accent-soft hover:text-accent'
+            onlyResale ? 'border-accent bg-accent text-white' : 'border-edge bg-tile/80 text-muted hover:border-accent/40 hover:bg-accent-soft hover:text-accent'
           }`}
         >
           À vendre
@@ -185,14 +185,14 @@ export default function SealedPage() {
             Réinitialiser
           </button>
         )}
-        <div className="ml-auto flex gap-0.5 rounded-full border border-white bg-white/60 p-1 backdrop-blur" role="group" aria-label="Affichage">
+        <div className="ml-auto flex gap-0.5 rounded-full border border-edge bg-tile/60 p-1 backdrop-blur" role="group" aria-label="Affichage">
           {([['table', 'Tableau'], ['grid', 'Grille'], ['large', 'Vignettes'], ['storage', 'Stockage']] as const).map(([v, label]) => (
             <button
               key={v}
               type="button"
               aria-pressed={view === v}
               onClick={() => setView(v)}
-              className={`rounded-full px-3.5 py-1.5 text-[13px] transition-colors ${view === v ? 'bg-white font-semibold text-text shadow-[0_1px_3px_rgba(0,0,0,.08)]' : 'font-medium text-[#4a4f61] hover:bg-accent-soft hover:text-accent'}`}
+              className={`rounded-full px-3.5 py-1.5 text-[13px] transition-colors ${view === v ? 'bg-pill font-semibold text-text shadow-[0_1px_3px_rgba(0,0,0,.08)]' : 'font-medium text-muted hover:bg-accent-soft hover:text-accent'}`}
             >
               {label}
               {v === 'storage' && <span className="ml-1.5 rounded-full bg-[#ffb38a]/70 px-1.5 py-0.5 text-[10px] font-semibold text-text">WIP</span>}

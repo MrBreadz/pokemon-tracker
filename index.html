@@ -6,6 +6,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#f6efee" />
     <title>PokéTracker</title>
+    <script>
+      // Thème appliqué avant l'affichage pour éviter un flash clair/sombre.
+      try {
+        var p = localStorage.getItem('pt_theme') || 'system'
+        var d = p === 'dark' || (p === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+        var h = document.documentElement
+        h.dataset.theme = d ? 'dark' : 'light'
+        h.classList.add('theme-init')
+        setTimeout(function () { h.classList.remove('theme-init') }, 400)
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

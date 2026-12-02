@@ -77,7 +77,7 @@ export default function StorageView({ items, onOpen, onAdd }: {
               if (!b) {
                 return (
                   <div key="libre" className="flex min-h-[172px] flex-col border-r-[10px] border-b-[12px] border-r-[#233a66] border-b-[#f07b22] p-2.5">
-                    <span className="m-auto grid w-full flex-1 place-items-center rounded-2xl border-2 border-dashed border-white/85 bg-white/35 text-xs font-semibold">Emplacement libre</span>
+                    <span className="m-auto grid w-full flex-1 place-items-center rounded-2xl border-2 border-dashed border-[#ffffff]/85 bg-[#ffffff]/35 text-xs font-semibold text-[#141826]">Emplacement libre</span>
                   </div>
                 )
               }
@@ -91,15 +91,15 @@ export default function StorageView({ items, onOpen, onAdd }: {
                   aria-pressed={on}
                   aria-label={`Emplacement ${b.code}, ${b.label}, ${b.items.length} fiches`}
                   className={`group relative flex min-h-[172px] flex-col justify-between border-r-[10px] border-b-[12px] border-r-[#233a66] border-b-[#f07b22] px-2.5 pt-2.5 text-left shadow-[inset_0_-2px_0_rgba(0,0,0,.25)] transition-colors ${
-                    on ? 'bg-[linear-gradient(180deg,rgba(120,130,250,.45),rgba(255,179,138,.35))]' : 'hover:bg-white/25'
+                    on ? 'bg-[linear-gradient(180deg,rgba(120,130,250,.45),rgba(255,179,138,.35))]' : 'hover:bg-[#ffffff]/25'
                   } ${k % 4 === 3 ? 'sm:border-r-0' : ''} ${k % 2 === 1 ? 'max-sm:border-r-0' : ''}`}
                 >
-                  <span className={`w-fit max-w-full rounded-xl bg-white/95 px-2.5 py-2 shadow-[0_4px_14px_rgba(0,0,0,.18)] transition ${on ? 'ring-2 ring-accent' : 'group-hover:ring-2 group-hover:ring-accent/50'}`}>
+                  <span className={`w-fit max-w-full rounded-xl bg-[#ffffff]/95 px-2.5 text-[#141826] py-2 shadow-[0_4px_14px_rgba(0,0,0,.18)] transition ${on ? 'ring-2 ring-accent' : 'group-hover:ring-2 group-hover:ring-accent/50'}`}>
                     <span className="flex items-center gap-1.5">
                       <strong className="text-sm">{b.code}</strong>
                       <span aria-hidden className={`size-2 rounded-full ${b.manquants ? 'bg-warning' : b.vente ? 'bg-accent' : b.items.length ? 'bg-[#1fa463]' : 'bg-text-3'}`} />
                     </span>
-                    <span className="block truncate text-[11px] text-[#4a4f61]">{b.label}</span>
+                    <span className="block truncate text-[11px] text-muted">{b.label}</span>
                     <span className="block text-[11px] font-bold tabular-nums">
                       {b.items.length ? `${b.unites} u · ${b.manquants && !b.marche ? 'prix manquant' : euro(Math.round(b.marche))}` : 'Vide'}
                     </span>
@@ -174,7 +174,7 @@ export default function StorageView({ items, onOpen, onAdd }: {
                     onClick={() => onOpen(i)}
                     className="glass-sub flex h-full w-full flex-col overflow-hidden text-left transition duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_18px_40px_rgba(47,62,232,.14)]"
                   >
-                    <span className="relative grid h-[130px] place-items-center bg-white">
+                    <span className="relative grid h-[130px] place-items-center bg-[#ffffff]">
                       <ItemImage image={i.image} className="h-[112px] w-[86%]" />
                       <span className="absolute top-2 left-2 rounded-full bg-[#141826]/75 px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums">×{i.stock}</span>
                       {i.revente && i.qteRevente > 0 && (

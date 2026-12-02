@@ -61,7 +61,7 @@ export function EvolutionChart({ points }: { points: Snapshot[] }) {
               type="button"
               aria-pressed={period === p}
               onClick={() => setPeriod(p)}
-              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${period === p ? 'bg-white text-text shadow-[0_1px_2px_rgba(0,0,0,.1)]' : 'text-[#4a4f61] hover:bg-white/70 hover:text-accent'}`}
+              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${period === p ? 'bg-pill text-text shadow-[0_1px_2px_rgba(0,0,0,.1)]' : 'text-muted hover:bg-tile/70 hover:text-accent'}`}
             >
               {label}
             </button>
@@ -69,7 +69,7 @@ export function EvolutionChart({ points }: { points: Snapshot[] }) {
         </div>
       </div>
 
-      <div className="relative mt-3.5 h-[150px] rounded-[14px] bg-[repeating-linear-gradient(to_top,rgba(20,24,38,.06)_0_1px,transparent_1px_37px)]">
+      <div className="relative mt-3.5 h-[150px] rounded-[14px] bg-[repeating-linear-gradient(to_top,var(--grid-line)_0_1px,transparent_1px_37px)]">
         {scale && data.length > 1 && (
           <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" aria-hidden>
             <defs>
@@ -149,7 +149,7 @@ export function Donut({ title, slices, unit, center }: {
       <div className="relative mx-auto mt-3 size-[116px]">
         <svg viewBox="0 0 100 100" className="size-full" role="img" aria-label={desc || 'Aucune donnée'}>
           <g transform="rotate(-90 50 50)" fill="none" strokeWidth="13">
-            <circle cx="50" cy="50" r="40" stroke="#e7e9fe" />
+            <circle cx="50" cy="50" r="40" style={{ stroke: 'var(--accent-soft)' }} />
             {total > 0 &&
               slices.map((s, k) => {
                 const len = (s.value / total) * C
@@ -209,7 +209,7 @@ export function CategoryBars({ slices }: { slices: Slice[] }) {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="text-accent"><path d="M5 20V10m7 10V4m7 16v-7" /></svg>
         </span>
         <h2 className="flex-1 text-sm font-semibold">Par catégorie</h2>
-        <span className="rounded-full bg-text/[0.06] px-2.5 py-1 text-[11px] font-semibold text-[#3d4152]">Valeur marché</span>
+        <span className="rounded-full bg-text/[0.06] px-2.5 py-1 text-[11px] font-semibold text-muted">Valeur marché</span>
       </div>
       <ul className="mt-4 grid items-end gap-2" style={{ gridTemplateColumns: `repeat(${slices.length}, minmax(0, 1fr))` }}>
         {slices.map((s, k) => (

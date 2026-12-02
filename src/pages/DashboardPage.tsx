@@ -57,14 +57,14 @@ export default function DashboardPage() {
             {rev.qte > 0 && <> · {rev.qte} items à vendre</>}
           </p>
         </div>
-        <span className="hidden h-10 items-center gap-1.5 rounded-full border border-white bg-white/80 px-3.5 text-[13px] font-semibold text-[#3d4152] sm:inline-flex">
+        <span className="hidden h-10 items-center gap-1.5 rounded-full border border-edge bg-tile/80 px-3.5 text-[13px] font-semibold text-muted sm:inline-flex">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4m8-4v4" /></svg>
           {dateLabel}
         </span>
         <div className="relative">
           <button type="button" aria-expanded={addOpen} aria-haspopup="menu" onClick={() => setAddOpen((o) => !o)} className="btn-primary h-11 pr-1.5 pl-[18px] text-[13px] transition hover:brightness-110 hover:shadow-[0_8px_20px_rgba(47,62,232,.3)]">
             Ajouter un item
-            <span aria-hidden className="grid size-8 place-items-center rounded-full bg-white">
+            <span aria-hidden className="grid size-8 place-items-center rounded-full bg-[#ffffff]">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2532c9" strokeWidth="2.4"><path d="M12 5v14M5 12h14" /></svg>
             </span>
           </button>
@@ -109,7 +109,7 @@ export default function DashboardPage() {
             <div className="flex items-center gap-2.5">
               <Icon d="M5 20V10m7 10V4m7 16v-7" />
               <h2 className="flex-1 text-sm font-semibold">Analyse de la collection</h2>
-              <span className="rounded-full bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#3d4152]">Temps réel</span>
+              <span className="rounded-full bg-tile/85 px-3 py-1.5 text-xs font-semibold text-muted">Temps réel</span>
             </div>
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="glass-sub p-3.5">
@@ -155,7 +155,7 @@ export default function DashboardPage() {
               <ol className="mt-3.5 flex flex-col gap-2">
                 {top.slice(0, showTop8 ? 8 : 5).map((it) => (
                   <li key={it.kind + it.id}>
-                    <button type="button" onClick={() => open(it.kind, it.id)} className="flex w-full items-center gap-3 rounded-full bg-white/85 py-1.5 pr-3.5 pl-1.5 text-left ring-accent/30 transition hover:bg-accent-soft hover:ring-1">
+                    <button type="button" onClick={() => open(it.kind, it.id)} className="flex w-full items-center gap-3 rounded-full bg-tile/85 py-1.5 pr-3.5 pl-1.5 text-left ring-accent/30 transition hover:bg-accent-soft hover:ring-1">
                       <ItemImage image={it.image} className="size-9 shrink-0 rounded-full" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[13px] font-semibold">{it.nom}</span>

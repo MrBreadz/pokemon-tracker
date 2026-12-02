@@ -179,7 +179,7 @@ export default function SealedForm({ uid, item, open, onClose }: {
       footer={
         isNew ? (
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={close} className="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-text/5">
+            <button type="button" onClick={close} className="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-accent-soft hover:text-accent">
               Annuler
             </button>
             <button type="button" onClick={submitNew} disabled={imgBusy} className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-40">
@@ -194,7 +194,7 @@ export default function SealedForm({ uid, item, open, onClose }: {
                 <button type="button" onClick={() => { deleteItem(uid, 'sealed', item!).catch(() => {}); onClose() }} className="rounded-lg bg-negative px-3 py-1.5 font-medium text-white">
                   Supprimer
                 </button>
-                <button type="button" onClick={() => setConfirmDelete(false)} className="rounded-lg px-3 py-1.5 text-text-2 hover:bg-text/5">
+                <button type="button" onClick={() => setConfirmDelete(false)} className="rounded-lg px-3 py-1.5 text-text-2 hover:bg-accent-soft hover:text-accent">
                   Non
                 </button>
               </div>
@@ -215,7 +215,7 @@ export default function SealedForm({ uid, item, open, onClose }: {
           <div className="flex gap-4">
             <ItemImage image={draft.image} size="full" className="size-28 shrink-0 rounded-lg border border-border" />
             <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <label className={`inline-flex w-fit cursor-pointer rounded-lg border border-border px-3 py-1.5 text-sm font-medium hover:bg-text/5 ${imgBusy ? 'pointer-events-none opacity-50' : ''}`}>
+              <label className={`inline-flex w-fit cursor-pointer rounded-lg border border-border px-3 py-1.5 text-sm font-medium hover:bg-accent-soft hover:text-accent ${imgBusy ? 'pointer-events-none opacity-50' : ''}`}>
                 <input
                   type="file"
                   accept="image/*"
@@ -240,7 +240,7 @@ export default function SealedForm({ uid, item, open, onClose }: {
                   type="button"
                   disabled={!/^https?:\/\//.test(urlInput.trim()) || imgBusy}
                   onClick={() => { setImage(imageFromUrl(uid, 'sealed', id, urlInput.trim())); setUrlInput('') }}
-                  className="shrink-0 rounded-lg border border-border px-3 text-sm font-medium hover:bg-text/5 disabled:opacity-40"
+                  className="shrink-0 rounded-lg border border-border px-3 text-sm font-medium hover:bg-accent-soft hover:text-accent disabled:opacity-40"
                 >
                   OK
                 </button>

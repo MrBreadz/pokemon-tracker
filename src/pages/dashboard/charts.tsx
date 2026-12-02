@@ -61,7 +61,7 @@ export function EvolutionChart({ points }: { points: Snapshot[] }) {
               type="button"
               aria-pressed={period === p}
               onClick={() => setPeriod(p)}
-              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${period === p ? 'bg-white text-text shadow-[0_1px_2px_rgba(0,0,0,.1)]' : 'text-[#4a4f61]'}`}
+              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${period === p ? 'bg-white text-text shadow-[0_1px_2px_rgba(0,0,0,.1)]' : 'text-[#4a4f61] hover:bg-white/70 hover:text-accent'}`}
             >
               {label}
             </button>

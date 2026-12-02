@@ -9,15 +9,16 @@ import Stepper from '../../components/ui/Stepper'
 import InlinePrice from '../../components/ui/InlinePrice'
 import ItemImage from '../../components/ui/ItemImage'
 import SealedForm from './SealedForm'
+import StorageView from './StorageView'
 
-type View = 'table' | 'grid' | 'large'
+type View = 'table' | 'grid' | 'large' | 'storage'
 type SortKey = 'nom' | 'type' | 'langue' | 'stock' | 'prixAchat' | 'valeurAchat' | 'prixMarche' | 'valeurMarche' | 'pl' | 'dateAjout'
 
 const VIEW_KEY = 'pt_sealed_view'
 const readView = (): View => {
   try {
     const v = localStorage.getItem(VIEW_KEY)
-    return v === 'grid' || v === 'large' ? v : 'table'
+    return v === 'grid' || v === 'large' || v === 'storage' ? v : 'table'
   } catch {
     return 'table'
   }
@@ -96,7 +97,7 @@ export default function SealedPage() {
   const toggleSort = (key: SortKey) =>
     setSort((s) => (s.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: key === 'nom' || key === 'type' || key === 'langue' ? 1 : -1 }))
 
-  const selectCls = 'rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-accent'
+  const selectCls = 'h-10 rounded-full border border-white bg-white/80 px-4 text-sm outline-none backdrop-blur transition-colors hover:border-accent/40 hover:bg-white focus:border-accent'
 
   // Pas de chiffres à 0 € pendant le chargement : on attend les vraies données.
   if (loading) {
@@ -107,13 +108,13 @@ export default function SealedPage() {
     <section>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Scellés</h1>
+          <h1 className="text-[28px] font-semibold tracking-tight md:text-[30px]">Scellés</h1>
           <p className="mt-1 text-sm text-text-2">
             {stats.fiches} fiche{stats.fiches > 1 ? 's' : ''} · {stats.unites} unité{stats.unites > 1 ? 's' : ''}
             {filtersActive && ` (sur ${sealed.length} fiches)`}
           </p>
         </div>
-        <button type="button" onClick={() => setEditing({ open: true, id: null })} className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white">
+        <button type="button" onClick={() => setEditing({ open: true, id: null })} className="btn-primary h-11 px-5 text-[13px] transition hover:brightness-110 hover:shadow-[0_8px_20px_rgba(47,62,232,.3)]">
           + Ajouter
         </button>
       </div>
@@ -169,25 +170,32 @@ export default function SealedPage() {
           <option value="">Toutes les langues</option>
           {LANGUES.map((l) => <option key={l}>{l}</option>)}
         </select>
-        <label className="flex items-center gap-2 px-1 text-sm text-text-2">
-          <input type="checkbox" checked={onlyResale} onChange={(e) => setOnlyResale(e.target.checked)} />
+        <button
+          type="button"
+          aria-pressed={onlyResale}
+          onClick={() => setOnlyResale((v) => !v)}
+          className={`h-10 rounded-full border px-4 text-sm font-medium transition-colors ${
+            onlyResale ? 'border-accent bg-accent text-white' : 'border-white bg-white/80 text-[#4a4f61] hover:border-accent/40 hover:bg-accent-soft hover:text-accent'
+          }`}
+        >
           À vendre
-        </label>
+        </button>
         {filtersActive && (
-          <button type="button" onClick={() => { setQ(''); setType(''); setLangue(''); setOnlyResale(false) }} className="px-1 text-sm text-accent hover:underline">
+          <button type="button" onClick={() => { setQ(''); setType(''); setLangue(''); setOnlyResale(false) }} className="rounded-full px-3 py-2 text-sm font-medium text-accent transition-colors hover:bg-accent-soft">
             Réinitialiser
           </button>
         )}
-        <div className="ml-auto flex rounded-lg border border-border bg-surface p-0.5" role="group" aria-label="Affichage">
-          {([['table', 'Tableau'], ['grid', 'Grille'], ['large', 'Vignettes']] as const).map(([v, label]) => (
+        <div className="ml-auto flex gap-0.5 rounded-full border border-white bg-white/60 p-1 backdrop-blur" role="group" aria-label="Affichage">
+          {([['table', 'Tableau'], ['grid', 'Grille'], ['large', 'Vignettes'], ['storage', 'Stockage']] as const).map(([v, label]) => (
             <button
               key={v}
               type="button"
               aria-pressed={view === v}
               onClick={() => setView(v)}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium ${view === v ? 'bg-text/10 text-text' : 'text-text-2 hover:text-text'}`}
+              className={`rounded-full px-3.5 py-1.5 text-[13px] transition-colors ${view === v ? 'bg-white font-semibold text-text shadow-[0_1px_3px_rgba(0,0,0,.08)]' : 'font-medium text-[#4a4f61] hover:bg-accent-soft hover:text-accent'}`}
             >
               {label}
+              {v === 'storage' && <span className="ml-1.5 rounded-full bg-[#ffb38a]/70 px-1.5 py-0.5 text-[10px] font-semibold text-text">WIP</span>}
             </button>
           ))}
         </div>
@@ -198,9 +206,11 @@ export default function SealedPage() {
         {loading ? (
           <p className="py-10 text-center text-sm text-text-3">Chargement…</p>
         ) : filtered.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-border py-10 text-center text-sm text-text-2">
+          <p className="glass py-10 text-center text-sm text-text-2">
             {sealed.length === 0 ? 'Aucun scellé pour l’instant.' : 'Aucun scellé ne correspond aux filtres.'}
           </p>
+        ) : view === 'storage' ? (
+          <StorageView items={filtered} onOpen={open} onAdd={() => setEditing({ open: true, id: null })} />
         ) : view === 'table' ? (
           <SealedTable items={filtered} sort={sort} onSort={toggleSort} onOpen={open} onStock={changeStock} onPrice={changePrice} />
         ) : (
@@ -251,7 +261,7 @@ function SealedTable({ items, sort, onSort, onOpen, onStock, onPrice }: RowProps
   return (
     <>
       {/* Ordinateur */}
-      <div className="hidden overflow-x-auto rounded-xl border border-border bg-surface md:block">
+      <div className="glass hidden overflow-x-auto md:block">
         <table className="w-full text-sm">
           <thead className="border-b border-border text-xs text-text-2">
             <tr>
@@ -269,7 +279,7 @@ function SealedTable({ items, sort, onSort, onOpen, onStock, onPrice }: RowProps
           </thead>
           <tbody>
             {items.map((i) => (
-              <tr key={i.id} onClick={() => onOpen(i)} className="cursor-pointer border-b border-border/60 last:border-0 hover:bg-text/[0.03]">
+              <tr key={i.id} onClick={() => onOpen(i)} className="cursor-pointer border-b border-border/60 last:border-0 hover:bg-accent-soft">
                 <td className="px-3 py-2"><ItemImage image={i.image} className="size-10 rounded-md" /></td>
                 <td className="max-w-72 px-3 py-2">
                   <div className="truncate font-medium">{i.nom}</div>
@@ -290,9 +300,9 @@ function SealedTable({ items, sort, onSort, onOpen, onStock, onPrice }: RowProps
       </div>
 
       {/* Mobile : lignes compactes */}
-      <ul className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border bg-surface md:hidden">
+      <ul className="glass divide-y divide-border overflow-hidden md:hidden">
         {items.map((i) => (
-          <li key={i.id} onClick={() => onOpen(i)} className="flex cursor-pointer gap-3 px-3 py-3">
+          <li key={i.id} onClick={() => onOpen(i)} className="flex cursor-pointer gap-3 px-3 py-3 transition-colors active:bg-accent-soft hover:bg-accent-soft">
             <ItemImage image={i.image} className="size-14 shrink-0 rounded-md" />
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-medium">{i.nom}</div>
@@ -314,7 +324,7 @@ function SealedCards({ items, large, onOpen, onStock, onPrice }: RowProps & { la
   return (
     <ul className={`grid gap-3 ${large ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5'}`}>
       {items.map((i) => (
-        <li key={i.id} onClick={() => onOpen(i)} className="flex cursor-pointer flex-col overflow-hidden rounded-xl border border-border bg-surface hover:border-text/20">
+        <li key={i.id} onClick={() => onOpen(i)} className="glass flex cursor-pointer flex-col overflow-hidden !rounded-2xl transition duration-200 hover:-translate-y-0.5 hover:!border-accent/40 hover:shadow-[0_18px_40px_rgba(47,62,232,.14)]">
           <ItemImage image={i.image} size={large ? 'full' : 'thumb'} className={`w-full ${large ? 'aspect-[4/3]' : 'aspect-square'} border-b border-border p-2`} />
           <div className="flex flex-1 flex-col p-3">
             <div className={`font-medium ${large ? 'text-base' : 'line-clamp-2 text-sm'}`}>{i.nom}</div>

@@ -127,14 +127,14 @@ export default function GradedSlider({ graded }: { graded: GradedItem[] }) {
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
-            <button type="button" onClick={() => setI((idx - 1 + n) % n)} aria-label="Carte précédente" className="grid size-9 place-items-center rounded-full border border-white bg-white/85">
+            <button type="button" onClick={() => setI((idx - 1 + n) % n)} aria-label="Carte précédente" className="grid size-9 place-items-center rounded-full border border-white bg-white/85 transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden><path d="m15 6-6 6 6 6" /></svg>
             </button>
             <button
               type="button"
               onClick={() => setPlaying((p) => !p)}
               aria-label={playing ? 'Mettre en pause le défilement' : 'Relancer le défilement'}
-              className="grid size-9 place-items-center rounded-full bg-text text-white"
+              className="grid size-9 place-items-center rounded-full bg-text text-white transition-colors hover:bg-accent"
             >
               {playing ? (
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden><rect x="5" y="4" width="5" height="16" rx="1" /><rect x="14" y="4" width="5" height="16" rx="1" /></svg>
@@ -142,7 +142,7 @@ export default function GradedSlider({ graded }: { graded: GradedItem[] }) {
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M7 4v16l13-8z" /></svg>
               )}
             </button>
-            <button type="button" onClick={() => setI((idx + 1) % n)} aria-label="Carte suivante" className="grid size-9 place-items-center rounded-full border border-white bg-white/85">
+            <button type="button" onClick={() => setI((idx + 1) % n)} aria-label="Carte suivante" className="grid size-9 place-items-center rounded-full border border-white bg-white/85 transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden><path d="m9 6 6 6-6 6" /></svg>
             </button>
           </div>
@@ -158,7 +158,7 @@ export default function GradedSlider({ graded }: { graded: GradedItem[] }) {
             onClick={() => setI(k)}
             aria-label={c.nom}
             aria-pressed={k === idx}
-            className={`relative grid h-[84px] max-w-[110px] min-w-[64px] flex-1 place-items-center overflow-hidden rounded-2xl bg-white/75 ${k === idx ? 'border-[1.5px] border-accent' : 'border border-white'}`}
+            className={`relative grid h-[84px] max-w-[110px] min-w-[64px] flex-1 place-items-center overflow-hidden rounded-2xl bg-white/75 ${k === idx ? 'border-[1.5px] border-accent' : 'border border-white transition-colors hover:border-accent/50 hover:bg-accent-soft'}`}
           >
             <img src={imageSrc(c.image)!} alt="" loading="lazy" className="h-[66px] rounded-[3px]" />
             {k === idx && playing && !hover && n > 1 && (

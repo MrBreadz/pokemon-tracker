@@ -62,7 +62,7 @@ export default function DashboardPage() {
           {dateLabel}
         </span>
         <div className="relative">
-          <button type="button" aria-expanded={addOpen} aria-haspopup="menu" onClick={() => setAddOpen((o) => !o)} className="btn-primary h-11 pr-1.5 pl-[18px] text-[13px]">
+          <button type="button" aria-expanded={addOpen} aria-haspopup="menu" onClick={() => setAddOpen((o) => !o)} className="btn-primary h-11 pr-1.5 pl-[18px] text-[13px] transition hover:brightness-110 hover:shadow-[0_8px_20px_rgba(47,62,232,.3)]">
             Ajouter un item
             <span aria-hidden className="grid size-8 place-items-center rounded-full bg-white">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2532c9" strokeWidth="2.4"><path d="M12 5v14M5 12h14" /></svg>
@@ -70,8 +70,8 @@ export default function DashboardPage() {
           </button>
           {addOpen && (
             <div role="menu" className="glass absolute right-0 z-20 mt-2 flex w-48 flex-col p-1.5">
-              <Link role="menuitem" to="/scelles?ajouter=1" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-white">Un scellé</Link>
-              <Link role="menuitem" to="/gradees?ajouter=1" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-white">Une carte gradée</Link>
+              <Link role="menuitem" to="/scelles?ajouter=1" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-accent-soft hover:text-accent">Un scellé</Link>
+              <Link role="menuitem" to="/gradees?ajouter=1" className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-accent-soft hover:text-accent">Une carte gradée</Link>
             </div>
           )}
         </div>
@@ -89,7 +89,7 @@ export default function DashboardPage() {
             <ul className="mt-3 flex flex-col">
               {recent.map((r) => (
                 <li key={r.kind + r.id}>
-                  <button type="button" onClick={() => open(r.kind, r.id)} className="flex w-full items-center gap-3 rounded-xl px-1.5 py-2 text-left hover:bg-white/70">
+                  <button type="button" onClick={() => open(r.kind, r.id)} className="flex w-full items-center gap-3 rounded-xl px-1.5 py-2 text-left transition-colors hover:bg-accent-soft">
                     <ItemImage image={r.image} className="size-9 shrink-0 rounded-lg" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13px] font-semibold">{r.nom}</span>
@@ -155,7 +155,7 @@ export default function DashboardPage() {
               <ol className="mt-3.5 flex flex-col gap-2">
                 {top.slice(0, showTop8 ? 8 : 5).map((it) => (
                   <li key={it.kind + it.id}>
-                    <button type="button" onClick={() => open(it.kind, it.id)} className="flex w-full items-center gap-3 rounded-full bg-white/85 py-1.5 pr-3.5 pl-1.5 text-left hover:bg-white">
+                    <button type="button" onClick={() => open(it.kind, it.id)} className="flex w-full items-center gap-3 rounded-full bg-white/85 py-1.5 pr-3.5 pl-1.5 text-left ring-accent/30 transition hover:bg-accent-soft hover:ring-1">
                       <ItemImage image={it.image} className="size-9 shrink-0 rounded-full" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[13px] font-semibold">{it.nom}</span>

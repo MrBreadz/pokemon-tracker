@@ -27,7 +27,7 @@ export default function SidePanel({ open, title, onClose, children, footer }: {
       <div className="absolute inset-y-0 right-0 flex w-full flex-col bg-surface-solid shadow-xl md:w-[460px] md:border-l md:border-border">
         <header className="flex items-center justify-between border-b border-border px-5 py-4">
           <h2 className="truncate text-base font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} className="rounded-md px-2 py-1 text-sm text-text-2 hover:bg-text/5" aria-label="Fermer">
+          <button type="button" onClick={onClose} className="rounded-md px-2 py-1 text-sm text-text-2 hover:bg-accent-soft hover:text-accent" aria-label="Fermer">
             Fermer
           </button>
         </header>

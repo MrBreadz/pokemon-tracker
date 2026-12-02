@@ -19,7 +19,7 @@ export default function DeniedPage() {
           <code className="flex-1 truncate rounded-md bg-text/5 px-3 py-2 font-mono text-xs">{uid}</code>
           <button
             type="button"
-            className="rounded-md border border-border px-3 py-2 text-xs font-medium hover:bg-text/5"
+            className="rounded-md border border-border px-3 py-2 text-xs font-medium hover:bg-accent-soft hover:text-accent"
             onClick={() => {
               navigator.clipboard?.writeText(uid).then(() => setCopied(true))
             }}
@@ -30,7 +30,7 @@ export default function DeniedPage() {
         <button
           type="button"
           onClick={logOut}
-          className="mt-6 w-full rounded-lg border border-border px-4 py-2.5 text-sm font-medium hover:bg-text/5"
+          className="mt-6 w-full rounded-lg border border-border px-4 py-2.5 text-sm font-medium hover:bg-accent-soft hover:text-accent"
         >
           Se déconnecter
         </button>

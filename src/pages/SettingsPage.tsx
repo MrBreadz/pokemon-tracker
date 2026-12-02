@@ -22,7 +22,7 @@ export default function SettingsPage() {
         <button
           type="button"
           onClick={logOut}
-          className="mt-4 rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-text/5"
+          className="mt-4 rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-accent-soft hover:text-accent"
         >
           Se déconnecter
         </button>
@@ -33,7 +33,7 @@ export default function SettingsPage() {
         <p className="mt-1 text-sm text-text-2">Importer la collection de l’ancienne app (essai à blanc avant écriture).</p>
         <Link
           to="/reglages/migration"
-          className="mt-4 inline-block rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-text/5"
+          className="mt-4 inline-block rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-accent-soft hover:text-accent"
         >
           Ouvrir la migration
         </Link>

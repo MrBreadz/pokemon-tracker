@@ -7,7 +7,7 @@ export default function Stepper({ value, onChange, min = 0, max = Infinity, labe
   label: string
   size?: 'sm' | 'md'
 }) {
-  const btn = `grid place-items-center rounded-md border border-border font-medium text-text-2 hover:bg-text/5 hover:text-text disabled:opacity-30 disabled:hover:bg-transparent ${
+  const btn = `grid place-items-center rounded-full border border-border bg-white font-medium text-text-2 transition-colors hover:border-accent/50 hover:bg-accent-soft hover:text-accent disabled:opacity-30 disabled:hover:border-border disabled:hover:bg-white disabled:hover:text-text-2 ${
     size === 'md' ? 'size-9 text-base' : 'size-7 text-sm'
   }`
   return (

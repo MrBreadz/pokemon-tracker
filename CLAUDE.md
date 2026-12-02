@@ -165,8 +165,9 @@ Claude Code choisit et **propose** la stack (voir section 9), mais elle doit res
 - 3.2 Scellés ✅ (choix de Clément : vue tableau par défaut, formulaire en panneau latéral, prix marché modifiable au clic)
 - 3.3 Cartes gradées ✅ (ajout du champ `vedette` pour le slider du dashboard)
 - 3.4 Dashboard + historique quotidien ✅ (nouveau style appliqué à toute l'app via les tokens CSS ; relevés dans `users/{uid}/history/{AAAA-MM-JJ}`)
-- 3.5 Import/export Excel, sauvegarde complète (.zip), thème clair/sombre, finitions mobile
-- 3.6 Design (pistes visuelles → validation sur le dashboard → généralisation)
+- 3.5 Survols visibles, Scellés/Gradées dans le nouveau style, vue Stockage (WIP) ✅
+- 3.6 Import/export Excel (import en mode **fusion** : mise à jour des fiches reconnues + ajout des nouvelles, rien n'est supprimé ; aperçu avant validation), sauvegarde complète (.zip)
+- 3.7 Mode sombre, finitions mobile
 - Plus tard : Vitrine (de zéro), prix `pokemon-monitor`
 
 ### Tests

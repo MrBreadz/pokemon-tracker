@@ -30,7 +30,7 @@ function Avatar() {
   const { user } = useAuth()
   const initial = (user?.displayName ?? user?.email ?? '?').trim().charAt(0).toUpperCase()
   return (
-    <Link to="/reglages" aria-label="Réglages du compte" className="grid size-10 place-items-center overflow-hidden rounded-full bg-[#c9cdf9] font-bold text-accent">
+    <Link to="/reglages" aria-label="Réglages du compte" className="grid size-10 place-items-center overflow-hidden rounded-full bg-[#c9cdf9] font-bold text-accent ring-accent/40 transition hover:ring-2">
       {user?.photoURL ? <img src={user.photoURL} alt="" className="size-full object-cover" referrerPolicy="no-referrer" /> : initial}
     </Link>
   )
@@ -61,7 +61,7 @@ export default function Layout() {
                 end={n.end}
                 className={({ isActive }) =>
                   `rounded-full px-4 py-2 text-[13px] transition-colors ${
-                    isActive ? 'bg-white font-semibold text-text shadow-[0_1px_3px_rgba(0,0,0,.08)]' : 'font-medium text-[#4a4f61] hover:text-text'
+                    isActive ? 'bg-white font-semibold text-text shadow-[0_1px_3px_rgba(0,0,0,.08)]' : 'font-medium text-[#4a4f61] hover:bg-white/80 hover:text-accent'
                   }`
                 }
               >

@@ -87,7 +87,7 @@ export default function MigrationPage() {
       {/* Étape 1 : choix du fichier */}
       <div className="mt-6 rounded-xl border border-border bg-surface p-5">
         <h2 className="text-sm font-semibold">1. Choisir le pack</h2>
-        <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-text/5">
+        <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-accent-soft hover:text-accent">
           <input
             type="file"
             accept=".zip,application/zip"

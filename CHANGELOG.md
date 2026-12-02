@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.5 — Survols, pages dans le nouveau style, vue Stockage (2 décembre 2026)
+
+- Survols bien plus visibles partout : fond bleu clair (#e7e9fe) et liseré bleu au lieu du blanc sur blanc (lignes de tableau, cartes, listes du dashboard, menu, boutons −/+, prix, flèches du slider, vignettes, périodes de la courbe).
+- Scellés et Gradées dans le nouveau style : champs et filtres en pastilles, sélecteur de vue en pastilles, tableau et cartes en verre, cartes qui se soulèvent au survol, bouton « Ajouter » en dégradé, filtre « À vendre » en pastille.
+- Nouvelle vue **Stockage (WIP)** dans Scellés : étagère illustrée (provisoire, en attendant la photo de Clément), un emplacement par catégorie avec code, unités, valeur et pastille d'état (vert : OK, bleu : items à vendre, orange : prix manquant). Un clic sur un emplacement affiche ses infos à droite (fiches, unités, investi, valeur marché, plus-value, part de la valeur, produit le plus précieux) et les vignettes de ses produits en dessous (photo, stock, à vendre, langue, date, achat, marché, plus-value) ; un clic sur un produit ouvre sa fiche. Les filtres (langue, recherche…) s'appliquent à l'étagère.
+
 ## 3.4 — Dashboard et nouveau style (2 décembre 2026)
 
 - Nouveau style validé sur maquette : menu en pastilles en haut (barre d'onglets flottante sur mobile), fond dégradé pêche / lavande / menthe, cartes en verre, police Inter (embarquée, fonctionne hors ligne), accent bleu.

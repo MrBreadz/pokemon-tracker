@@ -168,7 +168,7 @@ export default function GradedForm({ uid, item, open, onClose }: {
       footer={
         isNew ? (
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={close} className="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-text/5">Annuler</button>
+            <button type="button" onClick={close} className="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-accent-soft hover:text-accent">Annuler</button>
             <button type="button" onClick={submitNew} disabled={imgBusy} className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-40">Ajouter</button>
           </div>
         ) : (
@@ -177,7 +177,7 @@ export default function GradedForm({ uid, item, open, onClose }: {
               <div className="flex items-center gap-2 text-sm">
                 <span className="text-text-2">Supprimer définitivement ?</span>
                 <button type="button" onClick={() => { deleteItem(uid, 'graded', item!).catch(() => {}); onClose() }} className="rounded-lg bg-negative px-3 py-1.5 font-medium text-white">Supprimer</button>
-                <button type="button" onClick={() => setConfirmDelete(false)} className="rounded-lg px-3 py-1.5 text-text-2 hover:bg-text/5">Non</button>
+                <button type="button" onClick={() => setConfirmDelete(false)} className="rounded-lg px-3 py-1.5 text-text-2 hover:bg-accent-soft hover:text-accent">Non</button>
               </div>
             ) : (
               <button type="button" onClick={() => setConfirmDelete(true)} className="rounded-lg px-3 py-2 text-sm font-medium text-negative hover:bg-negative/5">Supprimer</button>
@@ -194,7 +194,7 @@ export default function GradedForm({ uid, item, open, onClose }: {
           <div className="flex gap-4">
             <ItemImage image={draft.image} size="full" className="h-40 w-24 shrink-0 rounded-lg border border-border" />
             <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <label className={`inline-flex w-fit cursor-pointer rounded-lg border border-border px-3 py-1.5 text-sm font-medium hover:bg-text/5 ${imgBusy ? 'pointer-events-none opacity-50' : ''}`}>
+              <label className={`inline-flex w-fit cursor-pointer rounded-lg border border-border px-3 py-1.5 text-sm font-medium hover:bg-accent-soft hover:text-accent ${imgBusy ? 'pointer-events-none opacity-50' : ''}`}>
                 <input type="file" accept="image/*" className="sr-only" onChange={(e) => {
                   const f = e.target.files?.[0]
                   e.target.value = ''
@@ -204,7 +204,7 @@ export default function GradedForm({ uid, item, open, onClose }: {
               </label>
               <div className="flex gap-1.5">
                 <input value={urlInput} onChange={(e) => setUrlInput(e.target.value)} placeholder="ou coller une URL d’image" className={`${input} min-w-0 py-1.5`} aria-label="URL d’image" />
-                <button type="button" disabled={!/^https?:\/\//.test(urlInput.trim()) || imgBusy} onClick={() => { setImage(imageFromUrl(uid, 'graded', id, urlInput.trim())); setUrlInput('') }} className="shrink-0 rounded-lg border border-border px-3 text-sm font-medium hover:bg-text/5 disabled:opacity-40">OK</button>
+                <button type="button" disabled={!/^https?:\/\//.test(urlInput.trim()) || imgBusy} onClick={() => { setImage(imageFromUrl(uid, 'graded', id, urlInput.trim())); setUrlInput('') }} className="shrink-0 rounded-lg border border-border px-3 text-sm font-medium hover:bg-accent-soft hover:text-accent disabled:opacity-40">OK</button>
               </div>
               {draft.image && (
                 <button type="button" onClick={() => { const old = draft.image; set('image', null, true); if (!isNew) deleteItemImages(old).catch(() => {}) }} className="w-fit text-xs text-text-2 underline-offset-2 hover:text-negative hover:underline">Retirer la photo</button>

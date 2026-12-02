@@ -93,7 +93,7 @@ export default function GradedPage() {
   const toggleSort = (key: SortKey) =>
     setSort((s) => (s.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: key === 'nom' || key === 'gradeur' || key === 'langue' ? 1 : -1 }))
 
-  const selectCls = 'rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-accent'
+  const selectCls = 'h-10 rounded-full border border-white bg-white/80 px-4 text-sm outline-none backdrop-blur transition-colors hover:border-accent/40 hover:bg-white focus:border-accent'
 
   // Pas de chiffres à 0 € pendant le chargement : on attend les vraies données.
   if (loading) {
@@ -104,13 +104,13 @@ export default function GradedPage() {
     <section>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Cartes gradées</h1>
+          <h1 className="text-[28px] font-semibold tracking-tight md:text-[30px]">Cartes gradées</h1>
           <p className="mt-1 text-sm text-text-2">
             {stats.cartes} carte{stats.cartes > 1 ? 's' : ''}
             {filtersActive && ` (sur ${graded.length})`}
           </p>
         </div>
-        <button type="button" onClick={() => setEditing({ open: true, id: null })} className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white">
+        <button type="button" onClick={() => setEditing({ open: true, id: null })} className="btn-primary h-11 px-5 text-[13px] transition hover:brightness-110 hover:shadow-[0_8px_20px_rgba(47,62,232,.3)]">
           + Ajouter
         </button>
       </div>
@@ -153,11 +153,11 @@ export default function GradedPage() {
           {LANGUES.map((l) => <option key={l}>{l}</option>)}
         </select>
         {filtersActive && (
-          <button type="button" onClick={() => { setQ(''); setGradeur(''); setNote(''); setLangue('') }} className="px-1 text-sm text-accent hover:underline">Réinitialiser</button>
+          <button type="button" onClick={() => { setQ(''); setGradeur(''); setNote(''); setLangue('') }} className="rounded-full px-3 py-2 text-sm font-medium text-accent transition-colors hover:bg-accent-soft">Réinitialiser</button>
         )}
-        <div className="ml-auto flex rounded-lg border border-border bg-surface p-0.5" role="group" aria-label="Affichage">
+        <div className="ml-auto flex gap-0.5 rounded-full border border-white bg-white/60 p-1 backdrop-blur" role="group" aria-label="Affichage">
           {([['table', 'Tableau'], ['grid', 'Grille'], ['large', 'Vignettes']] as const).map(([v, label]) => (
-            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={`rounded-md px-3 py-1.5 text-sm font-medium ${view === v ? 'bg-text/10 text-text' : 'text-text-2 hover:text-text'}`}>
+            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={`rounded-full px-3.5 py-1.5 text-[13px] transition-colors ${view === v ? 'bg-white font-semibold text-text shadow-[0_1px_3px_rgba(0,0,0,.08)]' : 'font-medium text-[#4a4f61] hover:bg-accent-soft hover:text-accent'}`}>
               {label}
             </button>
           ))}
@@ -168,7 +168,7 @@ export default function GradedPage() {
         {loading ? (
           <p className="py-10 text-center text-sm text-text-3">Chargement…</p>
         ) : filtered.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-border py-10 text-center text-sm text-text-2">
+          <p className="glass py-10 text-center text-sm text-text-2">
             {graded.length === 0 ? 'Aucune carte gradée pour l’instant.' : 'Aucune carte ne correspond aux filtres.'}
           </p>
         ) : view === 'table' ? (
@@ -225,7 +225,7 @@ function GradedTable({ items, sort, onSort, onOpen, onPrice }: RowProps & { sort
   )
   return (
     <>
-      <div className="hidden overflow-x-auto rounded-xl border border-border bg-surface md:block">
+      <div className="glass hidden overflow-x-auto md:block">
         <table className="w-full text-sm">
           <thead className="border-b border-border text-xs text-text-2">
             <tr>
@@ -242,7 +242,7 @@ function GradedTable({ items, sort, onSort, onOpen, onPrice }: RowProps & { sort
           </thead>
           <tbody>
             {items.map((i) => (
-              <tr key={i.id} onClick={() => onOpen(i)} className="cursor-pointer border-b border-border/60 last:border-0 hover:bg-text/[0.03]">
+              <tr key={i.id} onClick={() => onOpen(i)} className="cursor-pointer border-b border-border/60 last:border-0 hover:bg-accent-soft">
                 <td className="px-3 py-2"><ItemImage image={i.image} className="h-12 w-8 rounded" /></td>
                 <td className="max-w-80 px-3 py-2"><div className="truncate font-medium">{i.nom} <Star on={i.vedette} /></div></td>
                 <td className="px-3 py-2">{i.note ? <span className="font-semibold">{i.note}</span> : <span className="text-xs font-medium text-warning">À compléter</span>}</td>
@@ -258,9 +258,9 @@ function GradedTable({ items, sort, onSort, onOpen, onPrice }: RowProps & { sort
         </table>
       </div>
 
-      <ul className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border bg-surface md:hidden">
+      <ul className="glass divide-y divide-border overflow-hidden md:hidden">
         {items.map((i) => (
-          <li key={i.id} onClick={() => onOpen(i)} className="flex cursor-pointer gap-3 px-3 py-3">
+          <li key={i.id} onClick={() => onOpen(i)} className="flex cursor-pointer gap-3 px-3 py-3 transition-colors active:bg-accent-soft hover:bg-accent-soft">
             <ItemImage image={i.image} className="h-20 w-12 shrink-0 rounded" />
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-medium">{i.nom} <Star on={i.vedette} /></div>
@@ -281,7 +281,7 @@ function GradedCards({ items, large, onOpen, onPrice }: RowProps & { large: bool
   return (
     <ul className={`grid gap-3 ${large ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' : 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6'}`}>
       {items.map((i) => (
-        <li key={i.id} onClick={() => onOpen(i)} className="flex cursor-pointer flex-col overflow-hidden rounded-xl border border-border bg-surface hover:border-text/20">
+        <li key={i.id} onClick={() => onOpen(i)} className="glass flex cursor-pointer flex-col overflow-hidden !rounded-2xl transition duration-200 hover:-translate-y-0.5 hover:!border-accent/40 hover:shadow-[0_18px_40px_rgba(47,62,232,.14)]">
           <ItemImage image={i.image} size={large ? 'full' : 'thumb'} className="aspect-[3/5] w-full border-b border-border p-2" />
           <div className="flex flex-1 flex-col p-3">
             <div className={`font-medium ${large ? 'text-sm' : 'line-clamp-2 text-xs'}`}>{i.nom} <Star on={i.vedette} /></div>

@@ -17,7 +17,7 @@ export default function InlinePrice({ value, onSave, label }: { value: number | 
           setDraft(value == null ? '' : String(value).replace('.', ','))
           setEditing(true)
         }}
-        className="-mx-1.5 rounded px-1.5 py-0.5 tabular-nums hover:bg-accent/10 hover:text-accent"
+        className="-mx-1.5 rounded px-1.5 py-0.5 tabular-nums hover:bg-accent-soft hover:text-accent hover:ring-1 hover:ring-accent/30"
       >
         {value == null ? <span className="text-xs font-medium text-warning">Manquant</span> : euro(value)}
       </button>

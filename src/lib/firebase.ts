@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app'
-import { connectAuthEmulator, getAuth, GoogleAuthProvider, signInWithCredential } from 'firebase/auth'
+import { connectAuthEmulator, getAuth, GoogleAuthProvider, linkWithCredential, signInAnonymously, signInWithCredential } from 'firebase/auth'
 import {
   connectFirestoreEmulator,
   initializeFirestore,
@@ -46,4 +46,10 @@ if (import.meta.env.DEV && import.meta.env.VITE_USE_EMULATORS === '1') {
       auth,
       GoogleAuthProvider.credential(JSON.stringify({ sub: email, email, email_verified: true, name: 'Clément Test' })),
     )
+  ;(window as unknown as Record<string, unknown>).__testSignInAnon = () => signInAnonymously(auth).then((c) => c.user.uid)
+  ;(window as unknown as Record<string, unknown>).__testLink = (email: string) =>
+    linkWithCredential(
+      auth.currentUser!,
+      GoogleAuthProvider.credential(JSON.stringify({ sub: email, email, email_verified: true, name: 'Clément Test' })),
+    ).then((c) => c.user.uid)
 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.6.2 — Association du compte Google (3 décembre 2026)
+
+- Découverte : l'ancienne app (v2.8) se connectait en anonyme sur la même adresse ; la nouvelle app a repris cette session anonyme (créée le 15/10/2026) et la collection a été migrée sous son identifiant. Cet accès n'existait que dans le navigateur de l'ordinateur.
+- Nouveau bandeau « Associe ton compte Google à ta collection » : associe Google au compte anonyme en gardant le même identifiant (données, photos et règles inchangées) ; la connexion Google fonctionne ensuite sur tous les appareils.
+- Tant que le compte n'est pas associé, la déconnexion est désactivée (elle ferait perdre l'accès).
+- Une session anonyme sans accès affiche désormais l'écran de connexion Google au lieu de « Accès refusé ».
+- Message clair si le compte Google existe déjà séparément (à supprimer dans la console Firebase avant d'associer).
+
 ## 3.6.1 — Compte connecté plus visible (3 décembre 2026)
 
 - Réglages → Compte : l'adresse e-mail connectée est affichée en grand (« Connecté avec … »).

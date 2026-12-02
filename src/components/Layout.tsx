@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet } from 'react-router'
 import SyncIndicator from './SyncIndicator'
+import LinkGoogleBanner from './LinkGoogleBanner'
 import { useAuth } from '../lib/auth'
 import { CollectionsProvider, useCollections } from '../lib/data/collections'
 import { useDailySnapshot } from '../lib/history'
@@ -79,6 +80,7 @@ export default function Layout() {
         </header>
 
         <main className="mt-7">
+          <LinkGoogleBanner />
           <Outlet />
         </main>
       </div>

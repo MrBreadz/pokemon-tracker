@@ -185,3 +185,9 @@ Claude Code choisit et **propose** la stack (voir section 9), mais elle doit res
 - Dashboard : à gauche, **slider automatique des cartes gradées** (inclinaison 3D légère, pause au survol, flèches, vignettes) ; Clément choisit les cartes mises en avant (« vedette ») ; à droite, stats graphiques : analyse (valeur, plus-value, revente), évolution, « les plus précieux », barres par catégorie, **camemberts creux langue et gradeurs** (le bloc « À compléter » est supprimé).
 - **Mode sombre** demandé, à faire une fois la version claire finalisée.
 - Scellés : nouvelle vue **« Stockage » (WIP)** en plus de Tableau / Grille / Vignettes : photo d'étagère générique (à fournir par Clément, Unsplash bloque le téléchargement automatique) avec des emplacements cliquables par catégorie ; infos de l'emplacement à droite, vignettes des produits avec leurs infos en dessous.
+
+### Compte et accès — découverte du 03/12/2026
+- L'UID autorisé (`bWh4ZxPVdkbknqjkTuFaraZ3yQh1`) est un **compte anonyme** créé le 15/10/2026 par l'ancienne app (v2.8, `signInAnonymously`) : même origine + même projet Firebase → la nouvelle app a hérité de la session. Toutes les données sont sous `users/bWh4…`.
+- Solution (3.6.2) : **associer le compte Google de Clément à ce compte anonyme** (`linkWithPopup`) → même UID, rien à migrer, règles inchangées. Si le compte Google existe déjà comme utilisateur séparé (cas de la connexion sur téléphone le 03/12, UID `29vV…`, sans données), le supprimer d'abord dans la console Firebase (Authentication → Utilisateurs).
+- Ne jamais proposer « Se déconnecter » tant que le compte est anonyme.
+- L'ancienne app sous `/v2/` refait `signInAnonymously` : à supprimer une fois Clément sûr de ne plus en avoir besoin.

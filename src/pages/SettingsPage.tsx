@@ -9,7 +9,7 @@ import { APP_VERSION } from '../version'
 const btn = 'inline-flex h-10 items-center justify-center gap-2 rounded-full border border-white bg-white/85 px-4 text-sm font-medium transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent disabled:opacity-50'
 
 export default function SettingsPage() {
-  const { user, logOut } = useAuth()
+  const { user, logOut, isAnonymous } = useAuth()
   const { sealed, graded, loading } = useCollections()
   const [excelBusy, setExcelBusy] = useState(false)
   const [backup, setBackup] = useState<{ busy: boolean; label?: string; result?: BackupResult; error?: string }>({ busy: false })
@@ -85,12 +85,20 @@ export default function SettingsPage() {
           {user?.photoURL && <img src={user.photoURL} alt="" className="size-11 rounded-full" referrerPolicy="no-referrer" />}
           <div className="min-w-0">
             <div className="text-xs text-text-2">Connecté avec</div>
-            <div className="text-[15px] font-semibold break-all">{user?.email ?? user?.providerData[0]?.email ?? 'adresse inconnue'}</div>
+            <div className="text-[15px] font-semibold break-all">
+              {isAnonymous ? 'Session anonyme (pas encore associée à Google)' : user?.email ?? user?.providerData[0]?.email ?? 'adresse inconnue'}
+            </div>
             {user?.displayName && <div className="text-xs text-text-2">{user.displayName}</div>}
           </div>
         </div>
         <p className="mt-3 text-xs text-text-2">Utilise ce même compte Google sur tous tes appareils (ordinateur, téléphone).</p>
-        <button type="button" onClick={logOut} className={`${btn} mt-4`}>Se déconnecter</button>
+        {isAnonymous ? (
+          <p className="mt-4 rounded-2xl bg-warning/5 px-4 py-3 text-xs text-warning">
+            La déconnexion est désactivée tant que ton compte Google n’est pas associé (bandeau en haut de page) : te déconnecter maintenant te ferait perdre l’accès à ta collection.
+          </p>
+        ) : (
+          <button type="button" onClick={logOut} className={`${btn} mt-4`}>Se déconnecter</button>
+        )}
       </div>
 
       <div className="glass mt-4 p-5">

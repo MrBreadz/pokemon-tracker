@@ -82,12 +82,14 @@ export default function SettingsPage() {
       <div className="glass mt-4 p-5">
         <h2 className="text-sm font-semibold">Compte</h2>
         <div className="mt-3 flex items-center gap-3">
-          {user?.photoURL && <img src={user.photoURL} alt="" className="size-10 rounded-full" referrerPolicy="no-referrer" />}
+          {user?.photoURL && <img src={user.photoURL} alt="" className="size-11 rounded-full" referrerPolicy="no-referrer" />}
           <div className="min-w-0">
-            <div className="truncate text-sm font-medium">{user?.displayName}</div>
-            <div className="truncate text-xs text-text-2">{user?.email}</div>
+            <div className="text-xs text-text-2">Connecté avec</div>
+            <div className="text-[15px] font-semibold break-all">{user?.email ?? user?.providerData[0]?.email ?? 'adresse inconnue'}</div>
+            {user?.displayName && <div className="text-xs text-text-2">{user.displayName}</div>}
           </div>
         </div>
+        <p className="mt-3 text-xs text-text-2">Utilise ce même compte Google sur tous tes appareils (ordinateur, téléphone).</p>
         <button type="button" onClick={logOut} className={`${btn} mt-4`}>Se déconnecter</button>
       </div>
 

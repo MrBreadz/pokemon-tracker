@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.6.1 — Compte connecté plus visible (3 décembre 2026)
+
+- Réglages → Compte : l'adresse e-mail connectée est affichée en grand (« Connecté avec … »).
+- Écran « Accès refusé » remplacé par « Ce n'est pas le bon compte » : adresse connectée bien visible, bouton **Changer de compte** (rouvre le choix du compte Google), identifiant technique replié dans « Détails techniques ».
+
 ## 3.6 — Import / export Excel et sauvegarde complète (2 décembre 2026)
 
 - Réglages → **Données** : trois outils.

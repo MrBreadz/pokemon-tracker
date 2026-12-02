@@ -176,3 +176,11 @@ Claude Code choisit et **propose** la stack (voir section 9), mais elle doit res
 - Pack : `python3 -I scripts/build-migration-pack.py <export-rtdb.json> migration` → `migration/pack-migration-AAAA-MM-JJ.zip` (jamais committé). Les images externes sont téléchargées : l'environnement cloud « pokemon-tracker » autorise les 23 sites marchands concernés.
 - Image non récupérable au 01/12/2026 : « Display EV 9 » (cardshunter.fr bloque les robots) → lien externe conservé (`image.externalUrl`).
 - Images en Storage : `users/{uid}/{sealed|graded}/{id}/full.webp` et `thumb.webp` ; la fiche garde les URL de téléchargement.
+
+### Design (3.6) — décisions du 02/12/2026
+- Références fournies par Clément : « ShelfOps » (vue stockage), « Healthink » (dashboard avec grand visuel à gauche), « Users » (fond dégradé léger + transparence).
+- Maquettes : https://claude.ai/artifact/2CYbLsCnCwqUHGDmFYRAjV (artboards `Dashboard` = version retenue, `Stockage`).
+- **Retenu** : structure et menu en haut de la piste B (Inter, accent bleu #2f3ee8, cartes en verre blanc), **fond dégradé de la piste A** (pêche / lavande / menthe).
+- Dashboard : à gauche, **slider automatique des cartes gradées** (inclinaison 3D légère, pause au survol, flèches, vignettes) ; Clément choisit les cartes mises en avant (« vedette ») ; à droite, stats graphiques : analyse (valeur, plus-value, revente), évolution, « les plus précieux », barres par catégorie, **camemberts creux langue et gradeurs** (le bloc « À compléter » est supprimé).
+- **Mode sombre** demandé, à faire une fois la version claire finalisée.
+- Scellés : nouvelle vue **« Stockage » (WIP)** en plus de Tableau / Grille / Vignettes : photo d'étagère générique (à fournir par Clément, Unsplash bloque le téléchargement automatique) avec des emplacements cliquables par catégorie ; infos de l'emplacement à droite, vignettes des produits avec leurs infos en dessous.

@@ -4,10 +4,10 @@ import Layout from './components/Layout'
 import LoginPage from './pages/LoginPage'
 import DeniedPage from './pages/DeniedPage'
 import DashboardPage from './pages/DashboardPage'
-import PlaceholderPage from './pages/PlaceholderPage'
 import SettingsPage from './pages/SettingsPage'
 import MigrationPage from './pages/MigrationPage'
 import SealedPage from './pages/sealed/SealedPage'
+import GradedPage from './pages/graded/GradedPage'
 
 export default function App() {
   const { status } = useAuth()
@@ -27,7 +27,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<DashboardPage />} />
         <Route path="scelles" element={<SealedPage />} />
-        <Route path="gradees" element={<PlaceholderPage title="Cartes gradées" version="3.3" />} />
+        <Route path="gradees" element={<GradedPage />} />
         <Route path="reglages" element={<SettingsPage />} />
         <Route path="reglages/migration" element={<MigrationPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

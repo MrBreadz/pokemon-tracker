@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.3 — Page Cartes gradées (2 décembre 2026)
+
+- Liste des cartes gradées en direct et hors ligne, sur le même principe que les scellés.
+- Trois vues : tableau (par défaut), grille, grandes vignettes (format « slab » vertical).
+- Recherche (nom, n° de certification, notes), filtres gradeur / note / langue, tri par colonne. Tri des notes : 10 → 7, puis « En cours », puis non renseignée. Tri par défaut : valeur marché décroissante.
+- Stats qui suivent les filtres : valeur investie, valeur marché (avec « Prix marché manquants »), plus-value latente, notes à compléter.
+- Prix marché modifiable d'un clic, daté à chaque saisie.
+- Panneau d'ajout / édition : photo (envoi ou URL), nom, note (ou « Non renseignée »), gradeur (liste + saisie libre), langue, n° de certification, prix, date d'ajout, notes. Enregistrement automatique, suppression avec confirmation.
+- Nouvelle case « Mettre en avant sur le dashboard » (★) : choisit les cartes du futur slider du dashboard.
+
 ## 3.2 — Page Scellés (1er décembre 2026)
 
 - Liste des scellés en direct (une modification sur un appareil apparaît sur les autres sans recharger), utilisable hors ligne.

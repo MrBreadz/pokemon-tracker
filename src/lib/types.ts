@@ -6,6 +6,7 @@ export const SEALED_TYPES = [
 ] as const
 export const LANGUES = ['FR', 'JAP', 'EN', 'CHI', 'KOR'] as const
 export const NOTES = ['10', '9.5', '9', '8.5', '8', '7', 'En cours'] as const
+export const GRADEURS = ['PSA', 'CGC', 'PCA', 'Collect Aura', 'Ace Grading', 'SFG', 'BGS', 'SGC'] as const
 
 /** Image stockée dans Firebase Storage (ou, à défaut, lien externe conservé). */
 export type ImageRef =
@@ -42,4 +43,6 @@ export type GradedItem = Common & {
   note: string | null
   gradeur: string
   numero: string
+  /** Carte mise en avant dans le slider du dashboard */
+  vedette?: boolean
 }

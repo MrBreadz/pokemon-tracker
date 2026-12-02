@@ -163,7 +163,7 @@ Claude Code choisit et **propose** la stack (voir section 9), mais elle doit res
 - 3.0 Socle : connexion, sécurité, synchro, déploiement auto ✅
 - 3.1 Modèle de données + migration ✅ (migration réelle faite par Clément le 01/12/2026)
 - 3.2 Scellés ✅ (choix de Clément : vue tableau par défaut, formulaire en panneau latéral, prix marché modifiable au clic)
-- 3.3 Cartes gradées
+- 3.3 Cartes gradées ✅ (ajout du champ `vedette` pour le slider du dashboard)
 - 3.4 Dashboard + historique quotidien
 - 3.5 Import/export Excel, sauvegarde complète (.zip), thème clair/sombre, finitions mobile
 - 3.6 Design (pistes visuelles → validation sur le dashboard → généralisation)

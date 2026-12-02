@@ -82,3 +82,33 @@ export function itemPL(prixAchat: number, prixMarche: number | null, qte = 1) {
   const diff = (prixMarche - prixAchat) * qte
   return { diff: r2(diff), pct: prixAchat > 0 ? (prixMarche - prixAchat) / prixAchat : null }
 }
+
+/** Stats d'une liste de cartes gradées (suivent les filtres). Même règle sur les prix manquants. */
+export function gradedStats(items: GradedItem[]) {
+  let investi = 0, marche = 0, investiAvecPrix = 0, manquants = 0
+  for (const i of items) {
+    investi += i.prixAchat
+    if (i.prixMarche == null) manquants++
+    else {
+      marche += i.prixMarche
+      investiAvecPrix += i.prixAchat
+    }
+  }
+  const plusValue = marche - investiAvecPrix
+  return {
+    cartes: items.length,
+    investi: r2(investi),
+    marche: r2(marche),
+    plusValue: r2(plusValue),
+    plusValuePct: investiAvecPrix > 0 ? plusValue / investiAvecPrix : null,
+    manquants,
+  }
+}
+
+/** Rang de tri d'une note : 10 > 9.5 > … > 7 > En cours > non renseignée. */
+export function noteRank(note: string | null) {
+  if (note == null || note === '') return -2
+  if (note === 'En cours') return -1
+  const n = Number(note)
+  return Number.isFinite(n) ? n : -1
+}

@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.7.3 — Nouvelle icône (11 décembre 2026)
+
+- Favicon, icône de l'écran d'accueil iPhone et logo de l'en-tête remplacés par le sprite pixel art fourni par Clément (redessiné pixel par pixel, net à toutes les tailles).
+
 ## 3.7.2 — Axe des montants et Top 10 (3 décembre 2026)
 
 - Courbe d'évolution : axe des montants à droite (graduations rondes, ex. 0 € · 5 k€ · 10 k€ · 15 k€) et lignes de grille alignées sur ces graduations ; s'adapte à la période choisie.

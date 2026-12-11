@@ -170,6 +170,7 @@ Claude Code choisit et **propose** la stack (voir section 9), mais elle doit res
 - 3.7 Mode sombre (« nuit bleutée », automatique + bouton, choix enregistré dans `users/{uid}.theme`), finitions mobile ✅
 - 3.7.1 Retours mobile/dashboard, filtre 1 an, historique de démonstration (`demo: true` dans `history`, généré depuis Réglages, supprimable), favicon ✅
 - 3.7.2 Axe des montants sur la courbe, Top 10 numéroté ✅
+- 3.7.3 Nouvelle icône (sprite pixel art fourni par Clément : `public/favicon.svg`, `favicon-48.png`, `apple-touch-icon.png`) ✅
 - Plus tard : Vitrine (de zéro), prix `pokemon-monitor`
 
 ### Tests

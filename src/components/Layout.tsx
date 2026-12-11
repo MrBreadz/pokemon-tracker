@@ -16,12 +16,8 @@ const NAV = [
 function Logo() {
   return (
     <Link to="/" className="flex items-center gap-2.5" aria-label="PokéTracker, accueil">
-      <span aria-hidden className="grid size-9 place-items-center rounded-[10px] bg-accent">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2">
-          <circle cx="12" cy="12" r="8" />
-          <path d="M4 12h5m6 0h5" />
-          <circle cx="12" cy="12" r="2.5" />
-        </svg>
+      <span aria-hidden className="grid size-10 place-items-center rounded-xl border border-edge bg-[#ffffff] shadow-[0_1px_3px_rgba(0,0,0,.06)]">
+        <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="28" height="28" className="size-7" style={{ imageRendering: 'pixelated' }} />
       </span>
       <span className="text-lg font-bold tracking-tight sm:text-xl">PokéTracker.</span>
     </Link>

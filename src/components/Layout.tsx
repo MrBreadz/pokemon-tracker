@@ -10,6 +10,7 @@ const NAV = [
   { to: '/', label: 'Dashboard', end: true },
   { to: '/scelles', label: 'Scellés' },
   { to: '/gradees', label: 'Gradées' },
+  { to: '/studio', label: 'Studio', wip: true },
   { to: '/reglages', label: 'Réglages' },
 ]
 
@@ -64,6 +65,7 @@ export default function Layout() {
                 }
               >
                 {n.label}
+                {n.wip && <span className="ml-1.5 rounded-full bg-warn-soft px-1.5 py-px text-[9px] font-bold tracking-wide text-warn-strong">WIP</span>}
               </NavLink>
             ))}
           </nav>
@@ -84,14 +86,14 @@ export default function Layout() {
       </div>
 
       {/* Barre d'onglets (mobile) */}
-      <nav aria-label="Navigation principale" className="fixed inset-x-3 bottom-[calc(.75rem+env(safe-area-inset-bottom))] z-30 grid grid-cols-4 items-center rounded-full border border-edge/95 bg-surface-solid/90 p-1.5 shadow-[0_10px_30px_rgba(60,40,110,.15)] backdrop-blur-xl md:hidden">
+      <nav aria-label="Navigation principale" className="fixed inset-x-3 bottom-[calc(.75rem+env(safe-area-inset-bottom))] z-30 grid grid-cols-5 items-center rounded-full border border-edge/95 bg-surface-solid/90 p-1.5 shadow-[0_10px_30px_rgba(60,40,110,.15)] backdrop-blur-xl md:hidden">
         {NAV.map((n) => (
           <NavLink
             key={n.to}
             to={n.to}
             end={n.end}
             className={({ isActive }) =>
-              `rounded-full py-2.5 text-center text-xs font-semibold ${isActive ? 'bg-accent text-white' : 'text-muted'}`
+              `rounded-full py-2.5 text-center text-[11px] font-semibold ${isActive ? 'bg-accent text-white' : 'text-muted'}`
             }
           >
             {n.label}

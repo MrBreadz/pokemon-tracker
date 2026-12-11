@@ -177,6 +177,11 @@ export default function StudioPage() {
     setDpr(Math.min(2, window.devicePixelRatio || 1))
   }
   const onProgress = useCallback((n: number, ready: boolean) => setProgress({ n, ready }), [])
+  const onRenderError = useCallback(() => {
+    setFinal(false)
+    setDpr(Math.min(2, window.devicePixelRatio || 1))
+    setNotice('render')
+  }, [])
 
   const [exporting, setExporting] = useState(false)
   async function exportPng() {
@@ -237,6 +242,7 @@ export default function StudioPage() {
                   samples={target}
                   dpr={dpr}
                   onProgress={onProgress}
+                  onError={onRenderError}
                   apiRef={apiRef}
                   resetKey={resetKey}
                 />
@@ -306,6 +312,7 @@ export default function StudioPage() {
                 La photo enregistrée ne peut pas être lue par la 3D (réglage « CORS » du stockage pas encore fait). Importe la photo depuis ton appareil ci-dessous.
               </p>
             )}
+            {notice === 'render' && <p className="rounded-xl bg-warn-soft px-3 py-2 text-[12px] text-warn-strong">Le rendu final n’a pas pu démarrer sur cet appareil. L’aperçu et son export restent disponibles.</p>}
             {notice === 'file' && <p className="rounded-xl bg-warn-soft px-3 py-2 text-[12px] text-warn-strong">Cette image n’a pas pu être ouverte.</p>}
           </Section>
 

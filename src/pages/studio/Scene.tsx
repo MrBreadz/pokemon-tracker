@@ -269,8 +269,9 @@ function CameraRig({ focal, radius, center, resetKey, aspect }: { focal: number;
 }
 
 function Renderer({
-  finalRender, samples, fStop, onProgress, apiRef,
+  finalRender, samples, fStop, onProgress, onError, apiRef,
 }: {
+  onError: () => void
   finalRender: boolean
   samples: number
   fStop: number
@@ -306,12 +307,20 @@ function Renderer({
     last.current = -1
     pt.current = tracer
     onProgress(0, false)
-    tracer.setSceneAsync(scene, cam).then(() => {
+    // Préparation au tour suivant (laisse l'interface afficher « Préparation… »)
+    const id = setTimeout(() => {
       if (cancelled) return
-      ready.current = true
-    })
+      try {
+        tracer.setScene(scene, cam)
+        ready.current = true
+      } catch (e) {
+        console.error('Rendu final impossible', e)
+        onError()
+      }
+    }, 50)
     return () => {
       cancelled = true
+      clearTimeout(id)
       hidden.forEach((o) => (o.visible = true))
       tracer.dispose()
       pt.current = null
@@ -372,8 +381,9 @@ function Renderer({
 /* ------------------------------------------------------------------ */
 
 export default function StudioScene({
-  state, tex, finalRender, samples, dpr, onProgress, apiRef, resetKey,
+  state, tex, finalRender, samples, dpr, onProgress, onError, apiRef, resetKey,
 }: {
+  onError: () => void
   state: StudioState
   tex: Textures
   finalRender: boolean
@@ -443,7 +453,7 @@ export default function StudioScene({
         target={[0, center, 0]}
       />
       <CameraRig focal={state.focal} radius={Math.hypot(outer.w, outer.h, outer.d) / 2} center={center} resetKey={resetKey} aspect={aspectRatio(state.aspect)} />
-      <Renderer finalRender={finalRender} samples={samples} fStop={state.fStop} onProgress={onProgress} apiRef={apiRef} />
+      <Renderer finalRender={finalRender} samples={samples} fStop={state.fStop} onProgress={onProgress} onError={onError} apiRef={apiRef} />
     </Canvas>
   )
 }

@@ -167,7 +167,9 @@ export default function StudioPage() {
     const r = stage.current?.getBoundingClientRect()
     if (!r) return
     const mobile = window.matchMedia('(max-width: 767px)').matches
-    const long = Math.min(QUALITY[quality].long, mobile ? 1600 : 4000)
+    // En développement, ?long=300 permet de tester le rendu final sur une machine sans carte graphique
+    const testLong = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('long')) : 0
+    const long = testLong || Math.min(QUALITY[quality].long, mobile ? 1600 : 4000)
     setDpr(long / Math.max(r.width, r.height))
     setProgress({ n: 0, ready: false })
     setFinal(true)

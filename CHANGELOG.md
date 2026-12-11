@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.8 — Studio photo 3D, en test (11 décembre 2026)
+
+- Nouvel onglet **Studio** (marqué WIP) : un produit de la collection (ou tes propres photos) mis en scène en 3D.
+- Boîtes aux dimensions du type de produit (ajustables), slabs (photo du slab ou carte + étiquette générée), boîtier acrylique aimanté en option, film plastique brillant.
+- Photos par face (avant, côtés, dessus, arrière) avec recadrage en perspective par 4 coins ; sans photo, les côtés reprennent les bords de la face avant.
+- Fond courbe de studio (couleurs, velours noir, couleur libre), 5 éclairages (boîte lumineuse, studio doux, contre-jour, dramatique, néon) avec intensité, direction, température et ambiance.
+- Appareil photo : focale, ouverture (flou au rendu final), exposition, formats 3:4, 4:5, 1:1, 16:9.
+- Rendu final par lancer de rayons (image quasi photographique qui s'affine en quelques secondes), export PNG 1600 ou 2400 px. La 3D n'est chargée qu'à l'ouverture de l'onglet.
+
 ## 3.7.3 — Nouvelle icône (11 décembre 2026)
 
 - Favicon, icône de l'écran d'accueil iPhone et logo de l'en-tête remplacés par le sprite pixel art fourni par Clément (redessiné pixel par pixel, net à toutes les tailles).

@@ -171,6 +171,7 @@ Claude Code choisit et **propose** la stack (voir section 9), mais elle doit res
 - 3.7.1 Retours mobile/dashboard, filtre 1 an, historique de démonstration (`demo: true` dans `history`, généré depuis Réglages, supprimable), favicon ✅
 - 3.7.2 Axe des montants sur la courbe, Top 10 numéroté ✅
 - 3.7.3 Nouvelle icône (sprite pixel art fourni par Clément : `public/favicon.svg`, `favicon-48.png`, `apple-touch-icon.png`) ✅
+- 3.8 Studio photo 3D (WIP, `src/pages/studio/`) : three.js + @react-three/fiber/drei, rendu final `three-gpu-pathtracer` **0.0.28** (dernière version WebGL ; les suivantes exigent WebGPU). Export PNG seulement, rien n'est stocké. Les photos Firebase ne sont lisibles par la 3D qu'après le réglage CORS du bucket. Rendu final non testable sur la machine cloud (pas de carte graphique) → testé par Clément.
 - Plus tard : Vitrine (de zéro), prix `pokemon-monitor`
 
 ### Tests

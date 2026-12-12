@@ -32,11 +32,12 @@ export const SLAB: Dims = { w: 8.4, h: 13.5, d: 0.65 }
 
 /** Éclairage d'ambiance : vraies lumières photographiées à 360° (HDRI, Poly Haven, CC0). */
 export type EnvPreset = 'softbox' | 'loft' | 'chaud' | 'neon' | 'cafe'
-export const ENVS: Record<EnvPreset, { label: string; file: string }> = {
+/** gain : compense les écarts de puissance entre les photos 360°. */
+export const ENVS: Record<EnvPreset, { label: string; file: string; gain?: number }> = {
   softbox: { label: 'Studio softbox', file: 'studio_small_09' },
   loft: { label: 'Loft lumière du jour', file: 'photo_studio_loft_hall' },
   chaud: { label: 'Studio chaud', file: 'brown_photostudio_02' },
-  neon: { label: 'Studio néon', file: 'neon_photostudio' },
+  neon: { label: 'Studio néon', file: 'neon_photostudio', gain: 0.45 },
   cafe: { label: 'Intérieur cosy', file: 'comfy_cafe' },
 }
 

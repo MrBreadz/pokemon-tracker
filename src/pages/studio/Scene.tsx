@@ -309,10 +309,11 @@ function CosyDecor({ size, w, d, props }: { size: number; w: number; d: number; 
       </mesh>
       {props && (
         <>
-          <Prop name="potted_plant_04" position={[-sx - 16, 0, wallZ + 18]} rotation={0.6} scale={1.1} />
-          <Prop name="book_encyclopedia_set_01" position={[sx + 18, 0, wallZ + 14]} rotation={-0.25} />
-          <Prop name="wooden_candlestick" position={[sx + 10, 0, 2]} rotation={0.4} />
-          <Prop name="ceramic_vase_01" position={[-sx - 7, 0, -d / 2 - 4]} rotation={1.2} scale={0.8} />
+          {/* Plante et vase en arrière-plan (flous), livres contre le mur, bougeoir devant à droite */}
+          <Prop name="potted_plant_04" position={[-sx - 6, 0, -d / 2 - 16]} rotation={0.6} />
+          <Prop name="ceramic_vase_01" position={[sx + 4, 0, -d / 2 - 12]} rotation={1.2} scale={0.6} />
+          <Prop name="book_encyclopedia_set_01" position={[sx + 16, 0, wallZ + 12]} rotation={-0.25} />
+          <Prop name="wooden_candlestick" position={[sx + 6, 0, d / 2 + 5]} rotation={0.4} scale={0.9} />
         </>
       )}
     </group>
@@ -339,7 +340,7 @@ function Lights({ light, exposure, size, centerY }: { light: StudioState['light'
     <>
       <Environment
         files={`${ASSETS}hdri/${ENVS[light.env].file}.hdr`}
-        environmentIntensity={light.envIntensity * exposure}
+        environmentIntensity={light.envIntensity * exposure * (ENVS[light.env].gain ?? 1)}
         environmentRotation={[0, rot, 0]}
         resolution={256}
         frames={Infinity}

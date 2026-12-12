@@ -20,7 +20,7 @@ export type RenderApi = {
 /* Matériaux                                                           */
 /* ------------------------------------------------------------------ */
 
-function useTex(c?: HTMLCanvasElement, repeat?: number) {
+export function useTex(c?: HTMLCanvasElement, repeat?: number) {
   const tex = useMemo(() => {
     if (!c) return null
     const t = new THREE.CanvasTexture(c)
@@ -109,7 +109,7 @@ function AcrylicCase({ dims }: { dims: Dims }) {
 }
 
 /** Rectangle aux coins arrondis, UV de 0 à 1 (pour plaquer une photo sans ses coins). */
-function roundedRect(w: number, h: number, r: number) {
+export function roundedRect(w: number, h: number, r: number) {
   const s = new THREE.Shape()
   const x = -w / 2, y = -h / 2
   s.moveTo(x + r, y)
@@ -468,7 +468,7 @@ function CameraRig({ focal, radius, center, resetKey, aspect }: { focal: number;
   return null
 }
 
-function Renderer({
+export function Renderer({
   finalRender, samples, fStop, onProgress, onError, apiRef,
 }: {
   onError: () => void

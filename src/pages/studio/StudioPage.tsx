@@ -1,4 +1,5 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { chip, Range, SceneBoundary, Section, smallBtn, webglOk } from './ui'
 import { useCollections } from '../../lib/data/collections'
 import { imageSrc } from '../../lib/images'
 import type { GradedItem, SealedItem } from '../../lib/types'
@@ -12,6 +13,7 @@ import {
 import type { RenderApi, Textures } from './Scene'
 
 const StudioScene = lazy(() => import('./Scene'))
+const MockupMode = lazy(() => import('./MockupMode'))
 
 type Photo = { src: Source; quad: Quad }
 type Slot = Face | 'content'
@@ -22,59 +24,28 @@ const QUALITY = {
 } as const
 type Quality = keyof typeof QUALITY
 
-const chip = (active: boolean) =>
-  `rounded-full px-3 py-1.5 text-[12px] transition-colors ${active ? 'bg-accent font-semibold text-white' : 'border border-edge bg-tile/80 font-medium text-muted hover:bg-accent-soft hover:text-accent'}`
-const smallBtn = 'inline-flex h-8 items-center rounded-full border border-edge bg-tile/85 px-3 text-[12px] font-medium transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent disabled:opacity-40'
-
-function Section({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
-  return (
-    <section className="border-t border-border/70 px-4 py-4 first:border-t-0">
-      <div className="mb-3 flex items-center gap-2">
-        <h2 className="flex-1 text-[13px] font-semibold">{title}</h2>
-        {aside}
-      </div>
-      <div className="flex flex-col gap-3">{children}</div>
-    </section>
-  )
-}
-
-function Range({ label, value, min, max, step, onChange, format }: {
-  label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void; format?: (v: number) => string
-}) {
-  return (
-    <label className="grid grid-cols-[92px_1fr_54px] items-center gap-2 text-[12px]">
-      <span className="text-text-2">{label}</span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="accent-[var(--accent)]" />
-      <span className="text-right font-medium tabular-nums">{format ? format(value) : value}</span>
-    </label>
-  )
-}
-
-/** Si la 3D plante, on affiche un bouton pour la relancer au lieu d'un écran noir figé. */
-class SceneBoundary extends Component<{ onCrash: () => void; children: ReactNode }, { crashed: boolean }> {
-  state = { crashed: false }
-  static getDerivedStateFromError() {
-    return { crashed: true }
-  }
-  componentDidCatch(e: unknown) {
-    console.error('Studio 3D', e)
-    this.props.onCrash()
-  }
-  render() {
-    return this.state.crashed ? null : this.props.children
-  }
-}
-
-function webglOk() {
+function localStorageGet(k: string) {
   try {
-    return !!document.createElement('canvas').getContext('webgl2')
+    return localStorage.getItem(k)
   } catch {
-    return false
+    return null
+  }
+}
+function localStorageSet(k: string, v: string) {
+  try {
+    localStorage.setItem(k, v)
+  } catch {
+    /* navigation privée : on ne retient pas le choix */
   }
 }
 
 export default function StudioPage() {
   const { sealed, graded, loading } = useCollections()
+  const [mode, setMode] = useState<'studio' | 'scenes'>(() => (localStorageGet('studio-mode') === 'scenes' ? 'scenes' : 'studio'))
+  const chooseMode = (m: 'studio' | 'scenes') => {
+    setMode(m)
+    localStorageSet('studio-mode', m)
+  }
   const [s, setS] = useState<StudioState>(DEFAULT_STATE)
   const set = <K extends keyof StudioState>(k: K, v: StudioState[K]) => setS((o) => ({ ...o, [k]: v }))
   const setLight = (p: Partial<StudioState['light']>) => setS((o) => ({ ...o, light: { ...o.light, ...p } }))
@@ -252,10 +223,23 @@ export default function StudioPage() {
             Studio photo
             <span className="rounded-full bg-warn-soft px-2.5 py-1 text-[11px] font-semibold tracking-normal text-warn-strong">WIP</span>
           </h1>
-          <p className="mt-1.5 text-sm text-text-2">Mets un produit en scène en 3D : fond, lumière, angle, puis exporte une photo.</p>
+          <p className="mt-1.5 text-sm text-text-2">
+            {mode === 'studio' ? 'Mets un produit en scène en 3D : fond, lumière, angle, puis exporte une photo.' : 'Choisis une mise en scène et les items à y poser : le décor et l’angle restent ceux de la photo.'}
+          </p>
+        </div>
+        <div role="tablist" aria-label="Mode du studio" className="inline-flex rounded-full border border-edge bg-tile/80 p-1">
+          {([['studio', 'Studio 3D'], ['scenes', 'Mises en scène']] as const).map(([m, l]) => (
+            <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => chooseMode(m)} className={`rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${mode === m ? 'bg-accent text-white' : 'text-muted hover:text-accent'}`}>{l}</button>
+          ))}
         </div>
       </div>
 
+      {mode === 'scenes' ? (
+        <Suspense fallback={<p className="glass mt-6 p-6 text-sm text-text-2">Chargement…</p>}>
+          <MockupMode />
+        </Suspense>
+      ) : (
+      <>
       <div className="mt-6 grid gap-5 [--sh:34svh] lg:grid-cols-[minmax(0,1fr)_360px] lg:[--sh:72vh]">
         {/* Scène : reste visible pendant qu'on fait défiler les réglages
             (ordinateur : toute la colonne ; mobile : l'aperçu seul, en haut de l'écran) */}
@@ -534,6 +518,8 @@ export default function StudioPage() {
             setCrop(null)
           }}
         />
+      )}
+      </>
       )}
     </div>
   )

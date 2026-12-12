@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { Pt, Quad } from './imaging'
 import { SLOT_LABELS, SLOT_SIZES, type Plate, type PlateSlot, type SlotKind } from './plate'
 
@@ -80,7 +81,8 @@ export default function PlateEditor({ plate, onSave, onDelete, onClose }: {
   }
 
   const handle = 0.016
-  return (
+  // rendu au niveau de la page : un parent « verre » (flou d'arrière-plan) piégerait la fenêtre
+  return createPortal(
     <div className="fixed inset-0 z-50 grid place-items-center bg-[#0b0d18]/70 p-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={plate ? 'Modifier la mise en scène' : 'Nouvelle mise en scène'}>
       <div className="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-[22px] bg-surface-solid shadow-2xl">
         <div className="flex items-start gap-3 border-b border-border/70 p-4 md:px-5">
@@ -224,7 +226,8 @@ export default function PlateEditor({ plate, onSave, onDelete, onClose }: {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

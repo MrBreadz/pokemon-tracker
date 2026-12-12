@@ -75,6 +75,7 @@ export default function PlateEditor({ plate, onSave, onDelete, onClose }: {
     try {
       await onSave({ label: label.trim() || 'Mise en scène', slots, file })
     } catch (e) {
+      console.error('Mise en scène non enregistrée', e)
       setError((e as Error).message === 'offline' ? 'Pas de connexion : la photo ne peut pas être envoyée.' : 'L’enregistrement a échoué. Réessaie.')
       setBusy(false)
     }

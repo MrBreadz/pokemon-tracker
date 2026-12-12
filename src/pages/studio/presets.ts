@@ -30,13 +30,24 @@ export function boxPreset(type: string, langue: string): Dims {
 /** Slab : dimensions extérieures (cm). */
 export const SLAB: Dims = { w: 8.4, h: 13.5, d: 0.65 }
 
-export type LightPreset = 'lightbox' | 'studio' | 'contrejour' | 'dramatique' | 'neon'
-export const LIGHT_LABELS: Record<LightPreset, string> = {
-  lightbox: 'Boîte lumineuse',
-  studio: 'Studio doux',
+/** Éclairage d'ambiance : vraies lumières photographiées à 360° (HDRI, Poly Haven, CC0). */
+export type EnvPreset = 'softbox' | 'loft' | 'chaud' | 'neon' | 'cafe'
+export const ENVS: Record<EnvPreset, { label: string; file: string }> = {
+  softbox: { label: 'Studio softbox', file: 'studio_small_09' },
+  loft: { label: 'Loft lumière du jour', file: 'photo_studio_loft_hall' },
+  chaud: { label: 'Studio chaud', file: 'brown_photostudio_02' },
+  neon: { label: 'Studio néon', file: 'neon_photostudio' },
+  cafe: { label: 'Intérieur cosy', file: 'comfy_cafe' },
+}
+
+/** Lumières d'appoint ajoutées à l'ambiance. */
+export type Accent = 'aucun' | 'bandeau' | 'contrejour' | 'lateral' | 'neon'
+export const ACCENT_LABELS: Record<Accent, string> = {
+  aucun: 'Aucune',
+  bandeau: 'Bandeau LED',
   contrejour: 'Contre-jour',
-  dramatique: 'Dramatique',
-  neon: 'Néon',
+  lateral: 'Latérale',
+  neon: 'Néons',
 }
 
 export type Softbox = {
@@ -49,35 +60,34 @@ export type Softbox = {
   color: string | null
 }
 
-/** Chaque préréglage = une série de boîtes à lumière placées autour du produit. */
-export const RIGS: Record<LightPreset, Softbox[]> = {
-  lightbox: [
-    { form: 'rect', pos: [0, 9, 3], scale: [14, 1.2], intensity: 9, color: null },
-    { form: 'rect', pos: [0, 3, 9], scale: [12, 6], intensity: 1.6, color: null },
-    { form: 'rect', pos: [-9, 3, 1], scale: [6, 8], intensity: 1.4, color: null },
-    { form: 'rect', pos: [9, 3, 1], scale: [6, 8], intensity: 1.4, color: null },
-  ],
-  studio: [
-    { form: 'rect', pos: [-6, 5, 5], scale: [5, 5], intensity: 4.5, color: null },
-    { form: 'rect', pos: [7, 3, 4], scale: [4, 4], intensity: 1.4, color: null },
-    { form: 'rect', pos: [0, 9, 0], scale: [6, 6], intensity: 1.8, color: null },
-    { form: 'rect', pos: [3, 4, -8], scale: [3, 6], intensity: 2.5, color: null },
-  ],
+export const RIGS: Record<Accent, Softbox[]> = {
+  aucun: [],
+  bandeau: [{ form: 'rect', pos: [0, 9, 3], scale: [14, 1.2], intensity: 7, color: null }],
   contrejour: [
-    { form: 'rect', pos: [-6, 4, -6], scale: [2, 9], intensity: 8, color: null },
-    { form: 'rect', pos: [6, 4, -6], scale: [2, 9], intensity: 8, color: null },
-    { form: 'rect', pos: [0, 2, 9], scale: [8, 4], intensity: 0.5, color: null },
+    { form: 'rect', pos: [-6, 4, -6], scale: [2, 9], intensity: 6, color: null },
+    { form: 'rect', pos: [6, 4, -6], scale: [2, 9], intensity: 6, color: null },
   ],
-  dramatique: [
-    { form: 'rect', pos: [-9, 4, 2], scale: [1.5, 7], intensity: 9, color: null },
-    { form: 'rect', pos: [4, 6, -7], scale: [1.5, 5], intensity: 2.5, color: null },
-  ],
+  lateral: [{ form: 'rect', pos: [-9, 4, 2], scale: [1.5, 7], intensity: 7, color: null }],
   neon: [
-    { form: 'rect', pos: [-7, 3, -2], scale: [1.2, 9], intensity: 7, color: '#ff3d9a' },
-    { form: 'rect', pos: [7, 3, -2], scale: [1.2, 9], intensity: 7, color: '#3d7bff' },
-    { form: 'rect', pos: [0, 3, 9], scale: [8, 4], intensity: 0.8, color: null },
+    { form: 'rect', pos: [-7, 3, -2], scale: [1.2, 9], intensity: 6, color: '#ff3d9a' },
+    { form: 'rect', pos: [7, 3, -2], scale: [1.2, 9], intensity: 6, color: '#3d7bff' },
   ],
 }
+
+/** Décors prédéfinis. */
+export type Decor = 'studio' | 'podiums' | 'cosy'
+export const DECOR_LABELS: Record<Decor, string> = { studio: 'Studio', podiums: 'Podiums', cosy: 'Coin cosy' }
+
+export type Palette = { label: string; bg: string; main: string; second: string }
+export const PALETTES: Palette[] = [
+  { label: 'Pêche', bg: '#efc7b3', main: '#f7dccd', second: '#e6a98f' },
+  { label: 'Sauge', bg: '#c6d3bf', main: '#e3eadf', second: '#a3b79b' },
+  { label: 'Lavande', bg: '#d3cdef', main: '#ebe8fa', second: '#b3a9e3' },
+  { label: 'Sable', bg: '#e6d8c3', main: '#f3ebdf', second: '#cfba99' },
+  { label: 'Nuit', bg: '#2a3150', main: '#3b4468', second: '#1f2540' },
+]
+export type PodiumMat = 'platre' | 'terrazzo' | 'marbre'
+export const PODIUM_MATS: Record<PodiumMat, string> = { platre: 'Plâtre', terrazzo: 'Terrazzo', marbre: 'Marbre' }
 
 export type Backdrop = { color: string; fabric: boolean }
 export const BACKDROPS: { label: string; value: Backdrop }[] = [
@@ -88,6 +98,13 @@ export const BACKDROPS: { label: string; value: Backdrop }[] = [
   { label: 'Bleu nuit', value: { color: '#1d2a4d', fabric: false } },
   { label: 'Lavande', value: { color: '#c9c2ee', fabric: false } },
 ]
+
+/** Réglages conseillés à l'arrivée sur un décor. */
+export function decorDefaults(d: Decor): Partial<StudioState> & { light: StudioState['light'] } {
+  if (d === 'podiums') return { light: { env: 'loft', envIntensity: 1, rotation: 0, accent: 'aucun', accentIntensity: 1, key: 1.2, kelvin: 5200 }, fStop: 5.6 }
+  if (d === 'cosy') return { light: { env: 'cafe', envIntensity: 0.9, rotation: 0, accent: 'aucun', accentIntensity: 1, key: 1.1, kelvin: 3600 }, fStop: 2.8 }
+  return { light: { env: 'softbox', envIntensity: 1, rotation: 0, accent: 'bandeau', accentIntensity: 1, key: 0.8, kelvin: 5600 }, fStop: 4 }
+}
 
 export type Aspect = '3:4' | '4:5' | '1:1' | '16:9'
 export const ASPECTS: Aspect[] = ['3:4', '4:5', '1:1', '16:9']
@@ -113,7 +130,11 @@ export type StudioState = {
   label: { gradeur: string; note: string; nom: string; numero: string }
   rotation: number
   backdrop: Backdrop
-  light: { preset: LightPreset; intensity: number; rotation: number; kelvin: number; ambient: number }
+  decor: Decor
+  palette: number
+  podiumMat: PodiumMat
+  props: boolean
+  light: { env: EnvPreset; envIntensity: number; rotation: number; accent: Accent; accentIntensity: number; key: number; kelvin: number }
   focal: number
   fStop: number
   exposure: number
@@ -130,7 +151,11 @@ export const DEFAULT_STATE: StudioState = {
   label: { gradeur: 'PSA', note: '10', nom: '', numero: '' },
   rotation: -18,
   backdrop: BACKDROPS[0].value,
-  light: { preset: 'lightbox', intensity: 1, rotation: 0, kelvin: 5600, ambient: 0.25 },
+  decor: 'studio',
+  palette: 0,
+  podiumMat: 'platre',
+  props: true,
+  light: { env: 'softbox', envIntensity: 1, rotation: 0, accent: 'bandeau', accentIntensity: 1, key: 1, kelvin: 5600 },
   focal: 70,
   fStop: 4,
   exposure: 1,

@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.9 — Studio : rendu plus réaliste et décors (12 décembre 2026)
+
+- Aperçu bien plus photographique : vraies ambiances lumineuses photographiées à 360° (studio softbox, loft lumière du jour, studio chaud, studio néon, intérieur cosy), ombres douces portées, ombres de contact dans les recoins, flou d'arrière-plan visible directement dans l'aperçu, léger grain et vignettage d'objectif.
+- Matières scannées : fond papier légèrement grainé, vrai velours, bois, plâtre, terrazzo, marbre.
+- Nouveaux **décors** : **Studio** (fond courbe, comme avant), **Podiums** (socle sous le produit + formes autour, 5 palettes de couleurs, socle en plâtre, terrazzo ou marbre), **Coin cosy** (table en bois, mur enduit, plante, livres, vase et bougeoir, désactivables).
+- Lumière : ambiance + intensité, direction, lumière principale (ombre portée), température, et lumières d'appoint (bandeau LED, contre-jour, latérale, néons).
+- Les objets 3D, ambiances et matières viennent de Poly Haven (licence CC0, libres de droits).
+
 ## 3.8.1 — Studio : corrections (12 décembre 2026)
 
 - La caméra ne peut plus passer derrière le fond (fond agrandi, rotation limitée à l'avant du produit).

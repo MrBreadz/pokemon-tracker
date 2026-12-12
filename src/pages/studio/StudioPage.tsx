@@ -5,8 +5,9 @@ import type { GradedItem, SealedItem } from '../../lib/types'
 import CropDialog from './CropDialog'
 import { autoQuad, edgeStrip, loadFile, loadImage, slabLabel, warp, type Quad, type Source } from './imaging'
 import {
-  ASPECTS, BACKDROPS, DEFAULT_STATE, FACE_LABELS, LIGHT_LABELS, SLAB, aspectRatio, boxPreset, faceAspect,
-  type Face, type LightPreset, type StudioState,
+  ACCENT_LABELS, ASPECTS, BACKDROPS, DECOR_LABELS, DEFAULT_STATE, ENVS, FACE_LABELS, PALETTES, PODIUM_MATS, SLAB,
+  aspectRatio, boxPreset, decorDefaults, faceAspect,
+  type Accent, type Decor, type EnvPreset, type Face, type PodiumMat, type StudioState,
 } from './presets'
 import type { RenderApi, Textures } from './Scene'
 
@@ -77,6 +78,7 @@ export default function StudioPage() {
   const [s, setS] = useState<StudioState>(DEFAULT_STATE)
   const set = <K extends keyof StudioState>(k: K, v: StudioState[K]) => setS((o) => ({ ...o, [k]: v }))
   const setLight = (p: Partial<StudioState['light']>) => setS((o) => ({ ...o, light: { ...o.light, ...p } }))
+  const chooseDecor = (d: Decor) => setS((o) => (o.decor === d ? o : { ...o, decor: d, ...decorDefaults(d) }))
 
   const [sourceKey, setSourceKey] = useState('')
   const [photos, setPhotos] = useState<Partial<Record<Slot, Photo>>>({})
@@ -423,7 +425,13 @@ export default function StudioPage() {
             <Range label="Rotation" value={s.rotation} min={-180} max={180} step={1} onChange={(v) => set('rotation', v)} format={(v) => `${v}°`} />
           </Section>
 
-          <Section title="Fond">
+          <Section title="Décor">
+            <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Décor">
+              {(Object.keys(DECOR_LABELS) as Decor[]).map((d) => (
+                <button key={d} type="button" role="radio" aria-checked={s.decor === d} onClick={() => chooseDecor(d)} className={chip(s.decor === d)}>{DECOR_LABELS[d]}</button>
+              ))}
+            </div>
+            {s.decor === 'studio' && (
             <div className="flex flex-wrap items-center gap-2">
               {BACKDROPS.map((b) => {
                 const active = b.value.color === s.backdrop.color && b.value.fabric === s.backdrop.fabric
@@ -444,24 +452,64 @@ export default function StudioPage() {
                 <input type="color" value={s.backdrop.color} onChange={(e) => set('backdrop', { color: e.target.value, fabric: false })} className="absolute inset-0 cursor-pointer opacity-0" aria-label="Couleur libre" />
               </label>
             </div>
+            )}
+            {s.decor === 'podiums' && (
+              <>
+                <div className="flex flex-wrap items-center gap-2">
+                  {PALETTES.map((p, i) => (
+                    <button
+                      key={p.label}
+                      type="button"
+                      title={p.label}
+                      aria-label={`Couleurs ${p.label}`}
+                      aria-pressed={s.palette === i}
+                      onClick={() => set('palette', i)}
+                      className={`size-8 rounded-full border-2 transition ${s.palette === i ? 'border-accent ring-2 ring-accent/30' : 'border-edge hover:scale-110'}`}
+                      style={{ background: `linear-gradient(135deg, ${p.main} 0 50%, ${p.second} 50% 100%)` }}
+                    />
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label="Matière du socle">
+                  <span className="mr-1 text-[12px] text-muted">Socle</span>
+                  {(Object.keys(PODIUM_MATS) as PodiumMat[]).map((m) => (
+                    <button key={m} type="button" role="radio" aria-checked={s.podiumMat === m} onClick={() => set('podiumMat', m)} className={chip(s.podiumMat === m)}>{PODIUM_MATS[m]}</button>
+                  ))}
+                </div>
+              </>
+            )}
+            {s.decor === 'cosy' && (
+              <label className="flex items-center gap-2 text-[12px]">
+                <input type="checkbox" checked={s.props} onChange={(e) => set('props', e.target.checked)} className="size-4 accent-[var(--color-accent)]" />
+                Objets de décoration (plante, livres, vase, bougeoir)
+              </label>
+            )}
           </Section>
 
           <Section title="Lumière">
-            <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Éclairage">
-              {(Object.keys(LIGHT_LABELS) as LightPreset[]).map((p) => (
-                <button key={p} type="button" role="radio" aria-checked={s.light.preset === p} onClick={() => setLight({ preset: p })} className={chip(s.light.preset === p)}>{LIGHT_LABELS[p]}</button>
+            <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Ambiance lumineuse">
+              {(Object.keys(ENVS) as EnvPreset[]).map((e) => (
+                <button key={e} type="button" role="radio" aria-checked={s.light.env === e} onClick={() => setLight({ env: e })} className={chip(s.light.env === e)}>{ENVS[e].label}</button>
               ))}
             </div>
-            <Range label="Intensité" value={s.light.intensity} min={0.2} max={2.5} step={0.05} onChange={(v) => setLight({ intensity: v })} format={(v) => `${Math.round(v * 100)} %`} />
+            <Range label="Ambiance" value={s.light.envIntensity} min={0} max={2.5} step={0.05} onChange={(v) => setLight({ envIntensity: v })} format={(v) => `${Math.round(v * 100)} %`} />
             <Range label="Direction" value={s.light.rotation} min={-180} max={180} step={1} onChange={(v) => setLight({ rotation: v })} format={(v) => `${v}°`} />
+            <Range label="Lumière principale" value={s.light.key} min={0} max={3} step={0.05} onChange={(v) => setLight({ key: v })} format={(v) => `${Math.round(v * 100)} %`} />
             <Range label="Température" value={s.light.kelvin} min={2700} max={9000} step={100} onChange={(v) => setLight({ kelvin: v })} format={(v) => `${v} K`} />
-            <Range label="Ambiance" value={s.light.ambient} min={0} max={1} step={0.05} onChange={(v) => setLight({ ambient: v })} format={(v) => `${Math.round(v * 100)} %`} />
+            <div className="flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label="Lumière d’appoint">
+              <span className="mr-1 text-[12px] text-muted">Appoint</span>
+              {(Object.keys(ACCENT_LABELS) as Accent[]).map((a) => (
+                <button key={a} type="button" role="radio" aria-checked={s.light.accent === a} onClick={() => setLight({ accent: a })} className={chip(s.light.accent === a)}>{ACCENT_LABELS[a]}</button>
+              ))}
+            </div>
+            {s.light.accent !== 'aucun' && (
+              <Range label="Intensité d’appoint" value={s.light.accentIntensity} min={0} max={3} step={0.05} onChange={(v) => setLight({ accentIntensity: v })} format={(v) => `${Math.round(v * 100)} %`} />
+            )}
           </Section>
 
           <Section title="Appareil photo">
             <Range label="Focale" value={s.focal} min={24} max={135} step={1} onChange={(v) => set('focal', v)} format={(v) => `${v} mm`} />
             <Range label="Ouverture" value={s.fStop} min={1.4} max={16} step={0.1} onChange={(v) => set('fStop', v)} format={(v) => `f/${v}`} />
-            <p className="-mt-1 text-[11px] text-text-3">Le flou d’arrière-plan (ouverture) apparaît au rendu final.</p>
+            <p className="-mt-1 text-[11px] text-text-3">Petite ouverture (f/1.4–2.8) : arrière-plan flou. Grande (f/8–16) : tout est net.</p>
             <Range label="Exposition" value={s.exposure} min={0.4} max={2} step={0.05} onChange={(v) => set('exposure', v)} format={(v) => v.toFixed(2)} />
             <div className="flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label="Format de l’image">
               {ASPECTS.map((a) => (

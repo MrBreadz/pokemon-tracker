@@ -1,0 +1,5 @@
+Ressources 3D du Studio photo — Poly Haven (https://polyhaven.com), licence CC0 (domaine public).
+HDRI : studio_small_09, photo_studio_loft_hall, brown_photostudio_02, neon_photostudio, comfy_cafe
+Textures : velour_velvet, white_plaster_rough_01, wood_table_001, terrazzo_tiles, marble_01, plastered_wall_04
+Modèles : potted_plant_04, book_encyclopedia_set_01, ceramic_vase_01, wooden_candlestick
+Optimisées pour le web (WebP, meshopt).

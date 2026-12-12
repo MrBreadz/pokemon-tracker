@@ -1,10 +1,13 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { ContactShadows, Environment, Lightformer, OrbitControls, RoundedBox } from '@react-three/drei'
+import { Environment, Lightformer, OrbitControls, RoundedBox, SoftShadows, useGLTF, useTexture } from '@react-three/drei'
+import { DepthOfField, EffectComposer, N8AO, Noise, ToneMapping, Vignette } from '@react-three/postprocessing'
+import { ToneMappingMode } from 'postprocessing'
 import * as THREE from 'three'
 import { PhysicalCamera, WebGLPathTracer } from 'three-gpu-pathtracer'
-import { fabricNoise } from './imaging'
-import { RIGS, aspectRatio, kelvin, type Backdrop, type Dims, type Face, type StudioState } from './presets'
+import { ENVS, PALETTES, RIGS, aspectRatio, kelvin, type Dims, type Face, type PodiumMat, type StudioState } from './presets'
+
+const ASSETS = `${import.meta.env.BASE_URL}studio/`
 
 export type Textures = Partial<Record<Face, HTMLCanvasElement>> & { content?: HTMLCanvasElement; label?: HTMLCanvasElement }
 
@@ -68,7 +71,7 @@ function ProductBox({ dims, tex, film }: { dims: Dims; tex: Textures; film: bool
   }, [right, left, top, front, back, film])
   useEffect(() => () => mats.forEach((m) => m.dispose()), [mats])
   return (
-    <mesh position={[0, dims.h / 2, 0]} material={mats}>
+    <mesh position={[0, dims.h / 2, 0]} material={mats} castShadow receiveShadow>
       <boxGeometry args={[dims.w, dims.h, dims.d]} />
     </mesh>
   )
@@ -97,7 +100,7 @@ function AcrylicCase({ dims }: { dims: Dims }) {
       <RoundedBox args={[t, ih, id]} radius={r} smoothness={2} position={[-iw / 2 - t / 2, base + ih / 2, 0]} material={mat} />
       <RoundedBox args={[W, t, D]} radius={r} smoothness={2} position={[0, lidY, 0]} material={mat} />
       {spots.map(([sx, sz], k) => (
-        <mesh key={k} material={magnet} position={[sx * (W / 2 - inset), lidY + t / 2 - 0.06, sz * (D / 2 - inset)]}>
+        <mesh key={k} material={magnet} castShadow position={[sx * (W / 2 - inset), lidY + t / 2 - 0.06, sz * (D / 2 - inset)]}>
           <cylinderGeometry args={[0.32, 0.32, 0.14, 24]} />
         </mesh>
       ))}
@@ -117,17 +120,17 @@ function Slab({ dims, tex, mode }: { dims: Dims; tex: Textures; mode: 'photo' | 
     <group position={[0, dims.h / 2, 0]}>
       <RoundedBox args={[dims.w, dims.h, dims.d]} radius={0.16} smoothness={4} material={shell} />
       {mode === 'photo' ? (
-        <mesh>
+        <mesh castShadow>
           <planeGeometry args={[dims.w * 0.9, dims.h * 0.93]} />
           <meshPhysicalMaterial map={content} color={content ? '#ffffff' : '#dddddd'} roughness={0.35} side={THREE.DoubleSide} />
         </mesh>
       ) : (
         <>
-          <mesh position={[0, dims.h / 2 - 0.45 - lh / 2, 0]}>
+          <mesh castShadow position={[0, dims.h / 2 - 0.45 - lh / 2, 0]}>
             <planeGeometry args={[lw, lh]} />
             <meshPhysicalMaterial map={label} roughness={0.5} side={THREE.DoubleSide} />
           </mesh>
-          <mesh position={[0, dims.h / 2 - 0.45 - lh - 0.35 - cardH / 2, 0]}>
+          <mesh castShadow position={[0, dims.h / 2 - 0.45 - lh - 0.35 - cardH / 2, 0]}>
             <planeGeometry args={[cardW, cardH]} />
             <meshPhysicalMaterial map={content} color={content ? '#ffffff' : '#dddddd'} roughness={0.28} metalness={0.05} side={THREE.DoubleSide} />
           </mesh>
@@ -137,58 +140,182 @@ function Slab({ dims, tex, mode }: { dims: Dims; tex: Textures; mode: 'photo' | 
   )
 }
 
-/** Fond courbe de studio (sol → arrondi → mur), comme un cyclo ou une boîte lumineuse. */
-function Sweep({ size, backdrop }: { size: number; backdrop: Backdrop }) {
-  const geom = useMemo(() => {
-    const S = size
-    // Très grand : la caméra ne doit jamais pouvoir sortir du fond
-    const width = S * 60, front = S * 30, back = S * 0.9, R = S * 3, wall = S * 30
-    const prof: [number, number][] = [] // (z, y)
-    for (let i = 0; i <= 10; i++) prof.push([front - (front + back) * (i / 10), 0])
-    for (let i = 1; i <= 24; i++) {
-      const a = (i / 24) * (Math.PI / 2)
-      prof.push([-back - Math.sin(a) * R, R - Math.cos(a) * R])
+
+/* ------------------------------------------------------------------ */
+/* Matières scannées (Poly Haven, CC0)                                 */
+/* ------------------------------------------------------------------ */
+
+type Surface = { map?: THREE.Texture; roughnessMap: THREE.Texture; normalMap: THREE.Texture }
+
+/** Charge une matière (couleur facultative, rugosité, relief) et la répète `repeat` fois. */
+function useSurface(name: string, repeat: number, withColor: boolean): Surface {
+  const urls = useMemo(() => {
+    const u: Record<string, string> = { roughnessMap: `${ASSETS}tex/${name}/rough.webp`, normalMap: `${ASSETS}tex/${name}/nor.webp` }
+    if (withColor) u.map = `${ASSETS}tex/${name}/diff.webp`
+    return u
+  }, [name, withColor])
+  const loaded = useTexture(urls) as unknown as Record<string, THREE.Texture>
+  return useMemo(() => {
+    const out: Record<string, THREE.Texture> = {}
+    for (const [k, t] of Object.entries(loaded)) {
+      const c = t.clone()
+      c.wrapS = c.wrapT = THREE.RepeatWrapping
+      c.repeat.set(repeat, repeat)
+      c.anisotropy = 8
+      c.colorSpace = k === 'map' ? THREE.SRGBColorSpace : THREE.NoColorSpace
+      c.needsUpdate = true
+      out[k] = c
     }
-    for (let i = 1; i <= 10; i++) prof.push([-back - R, R + (wall - R) * (i / 10)])
-    const xs = 24
-    const pos: number[] = [], uv: number[] = [], idx: number[] = []
-    let len = 0
-    const lens = prof.map((p, i) => (i ? (len += Math.hypot(p[0] - prof[i - 1][0], p[1] - prof[i - 1][1])) : 0))
-    prof.forEach(([z, y], j) => {
-      for (let i = 0; i <= xs; i++) {
-        pos.push(-width / 2 + (width * i) / xs, y, z)
-        uv.push(i / xs, lens[j] / width)
-      }
-    })
-    for (let j = 0; j < prof.length - 1; j++) for (let i = 0; i < xs; i++) {
-      const a = j * (xs + 1) + i, b = a + 1, c = a + xs + 1, d = c + 1
-      idx.push(a, b, c, b, d, c)
+    return out as unknown as Surface
+  }, [loaded, repeat])
+}
+
+/* ------------------------------------------------------------------ */
+/* Décors                                                              */
+/* ------------------------------------------------------------------ */
+
+/** Fond courbe (sol → arrondi → mur), très grand pour que la caméra n'en sorte jamais. */
+function sweepGeometry(S: number) {
+  const width = S * 60, front = S * 30, back = S * 0.9, R = S * 3, wall = S * 30
+  const prof: [number, number][] = [] // (z, y)
+  for (let i = 0; i <= 10; i++) prof.push([front - (front + back) * (i / 10), 0])
+  for (let i = 1; i <= 24; i++) {
+    const a = (i / 24) * (Math.PI / 2)
+    prof.push([-back - Math.sin(a) * R, R - Math.cos(a) * R])
+  }
+  for (let i = 1; i <= 10; i++) prof.push([-back - R, R + (wall - R) * (i / 10)])
+  const xs = 24
+  const pos: number[] = [], uv: number[] = [], idx: number[] = []
+  let len = 0
+  const lens = prof.map((p, i) => (i ? (len += Math.hypot(p[0] - prof[i - 1][0], p[1] - prof[i - 1][1])) : 0))
+  prof.forEach(([z, y], j) => {
+    for (let i = 0; i <= xs; i++) {
+      pos.push(-width / 2 + (width * i) / xs, y, z)
+      uv.push((i / xs) * (width / S), lens[j] / S)
     }
-    const g = new THREE.BufferGeometry()
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
-    g.setIndex(idx)
-    g.computeVertexNormals()
-    return g
-  }, [size])
+  })
+  for (let j = 0; j < prof.length - 1; j++) for (let i = 0; i < xs; i++) {
+    const a = j * (xs + 1) + i, b = a + 1, c = a + xs + 1, d = c + 1
+    idx.push(a, b, c, b, d, c)
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
+  g.setIndex(idx)
+  g.computeVertexNormals()
+  return g
+}
+
+function Sweep({ size, color, fabric }: { size: number; color: string; fabric: boolean }) {
+  const geom = useMemo(() => sweepGeometry(size), [size])
   useEffect(() => () => geom.dispose(), [geom])
-  const noiseCanvas = useMemo(() => (backdrop.fabric ? fabricNoise() : undefined), [backdrop.fabric])
-  const noise = useTex(noiseCanvas, 60)
+  // Papier : léger grain de plâtre ; tissu : vrai velours scanné (relief + reflet satiné)
+  const paper = useSurface('white_plaster_rough_01', 1.2, false)
+  const velvet = useSurface('velour_velvet', 3, false)
+  const surf = fabric ? velvet : paper
   return (
-    <mesh geometry={geom}>
+    <mesh geometry={geom} receiveShadow>
       <meshPhysicalMaterial
-        key={backdrop.fabric ? 'f' : 'p'}
-        color={backdrop.color}
-        roughness={backdrop.fabric ? 1 : 0.85}
-        roughnessMap={noise}
-        bumpMap={noise}
-        bumpScale={backdrop.fabric ? 0.6 : 0}
-        sheen={backdrop.fabric ? 1 : 0}
-        sheenColor={backdrop.fabric ? '#5a5a5a' : '#000000'}
-        sheenRoughness={0.55}
+        key={fabric ? 'f' : 'p'}
+        color={color}
+        roughness={fabric ? 1 : 0.92}
+        roughnessMap={surf.roughnessMap}
+        normalMap={surf.normalMap}
+        normalScale={fabric ? new THREE.Vector2(0.8, 0.8) : new THREE.Vector2(0.12, 0.12)}
+        sheen={fabric ? 1 : 0}
+        sheenColor={fabric ? '#6a6a6a' : '#000000'}
+        sheenRoughness={0.5}
         side={THREE.DoubleSide}
       />
     </mesh>
+  )
+}
+
+/** Hauteur du socle principal (le produit est posé dessus). */
+export const podiumHeight = (size: number) => Math.min(12, Math.max(3, size * 0.28))
+
+function PodiumMaterial({ mat, color }: { mat: PodiumMat; color: string }) {
+  const plaster = useSurface('white_plaster_rough_01', 0.6, false)
+  const terrazzo = useSurface('terrazzo_tiles', 0.5, true)
+  const marble = useSurface('marble_01', 0.35, true)
+  // key : une matière neuve à chaque changement (sinon les propriétés retirées repassent au noir)
+  if (mat === 'terrazzo') return <meshPhysicalMaterial key="t" {...terrazzo} roughness={0.55} clearcoat={0.3} clearcoatRoughness={0.4} />
+  if (mat === 'marbre') return <meshPhysicalMaterial key="m" {...marble} color="#fff8ee" roughness={0.35} clearcoat={0.5} clearcoatRoughness={0.12} />
+  return <meshPhysicalMaterial key="p" color={color} roughness={0.9} roughnessMap={plaster.roughnessMap} normalMap={plaster.normalMap} normalScale={new THREE.Vector2(0.35, 0.35)} />
+}
+
+function PodiumsDecor({ size, footprint, palette, mat }: { size: number; footprint: number; palette: number; mat: PodiumMat }) {
+  const p = PALETTES[palette] ?? PALETTES[0]
+  const h = podiumHeight(size)
+  const r = footprint * 0.5 * 1.3 + 1.5
+  const plaster = useSurface('white_plaster_rough_01', 0.6, false)
+  const soft = (color: string) => (
+    <meshPhysicalMaterial color={color} roughness={0.9} roughnessMap={plaster.roughnessMap} normalMap={plaster.normalMap} normalScale={new THREE.Vector2(0.35, 0.35)} />
+  )
+  return (
+    <group>
+      <Sweep size={Math.max(size, r * 2.4)} color={p.bg} fabric={false} />
+      <mesh position={[0, h / 2, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[r, r, h, 96]} />
+        <PodiumMaterial mat={mat} color={p.main} />
+      </mesh>
+      <mesh position={[-r * 1.85, h * 1.3, -r * 1.3]} castShadow receiveShadow>
+        <cylinderGeometry args={[r * 0.55, r * 0.55, h * 2.6, 64]} />
+        {soft(p.second)}
+      </mesh>
+      <RoundedBox args={[r * 0.8, h * 0.65, r * 0.8]} radius={Math.min(1, r * 0.05)} smoothness={3} position={[r * 1.75, h * 0.325, -r * 0.45]} rotation={[0, 0.35, 0]} castShadow receiveShadow>
+        {soft(p.main)}
+      </RoundedBox>
+      <mesh position={[r * 1.2, r * 0.26, r * 0.95]} castShadow receiveShadow>
+        <sphereGeometry args={[r * 0.26, 48, 32]} />
+        {soft(p.second)}
+      </mesh>
+    </group>
+  )
+}
+
+/** Objet 3D réel (en mètres) → centimètres, avec ombres. */
+function Prop({ name, position, rotation = 0, scale = 1 }: { name: string; position: [number, number, number]; rotation?: number; scale?: number }) {
+  const { scene } = useGLTF(`${ASSETS}models/${name}.glb`)
+  const obj = useMemo(() => {
+    const c = scene.clone(true)
+    c.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) {
+        o.castShadow = true
+        o.receiveShadow = true
+      }
+    })
+    return c
+  }, [scene])
+  return <primitive object={obj} position={position} rotation={[0, rotation, 0]} scale={100 * scale} />
+}
+
+function CosyDecor({ size, w, d, props }: { size: number; w: number; d: number; props: boolean }) {
+  const wood = useSurface('wood_table_001', 1, true)
+  const wall = useSurface('plastered_wall_04', 1.5, true)
+  const tableW = Math.max(160, size * 10), tableD = Math.max(70, d + 50)
+  const wallZ = -Math.max(d / 2 + 30, size * 1.4)
+  ;[wood.map, wood.roughnessMap, wood.normalMap].forEach((t) => t?.repeat.set(tableW / 120, tableD / 120))
+  const sx = w / 2
+  return (
+    <group>
+      <mesh position={[0, -2, wallZ / 2 + tableD / 4]} receiveShadow castShadow>
+        <boxGeometry args={[tableW, 4, tableD - wallZ]} />
+        <meshPhysicalMaterial {...wood} roughness={0.7} clearcoat={0.25} clearcoatRoughness={0.35} />
+      </mesh>
+      <mesh position={[0, size * 4, wallZ]} receiveShadow>
+        <planeGeometry args={[tableW * 2, size * 8 + 40]} />
+        <meshPhysicalMaterial {...wall} color="#efe4d4" roughness={0.95} />
+      </mesh>
+      {props && (
+        <>
+          <Prop name="potted_plant_04" position={[-sx - 16, 0, wallZ + 18]} rotation={0.6} scale={1.1} />
+          <Prop name="book_encyclopedia_set_01" position={[sx + 18, 0, wallZ + 14]} rotation={-0.25} />
+          <Prop name="wooden_candlestick" position={[sx + 10, 0, 2]} rotation={0.4} />
+          <Prop name="ceramic_vase_01" position={[-sx - 7, 0, -d / 2 - 4]} rotation={1.2} scale={0.8} />
+        </>
+      )}
+    </group>
   )
 }
 
@@ -196,23 +323,35 @@ function Sweep({ size, backdrop }: { size: number; backdrop: Backdrop }) {
 /* Éclairage                                                           */
 /* ------------------------------------------------------------------ */
 
-function Lights({ light }: { light: StudioState['light'] }) {
+function Lights({ light, exposure, size, centerY }: { light: StudioState['light']; exposure: number; size: number; centerY: number }) {
   const white = kelvin(light.kelvin)
-  const amb = Math.round(light.ambient * 150)
-  // Un seul environnement, mis à jour en continu : le recréer à chaque réglage
-  // épuisait la carte graphique (écran noir).
+  const rot = (light.rotation * Math.PI) / 180
+  // Lumière principale (ombre douce), tournée avec l'ambiance
+  const dir = new THREE.Vector3(-0.55, 0.85, 0.5).applyAxisAngle(new THREE.Vector3(0, 1, 0), rot).normalize()
+  const key = useRef<THREE.DirectionalLight>(null)
+  useEffect(() => {
+    if (!key.current) return
+    key.current.target.position.set(0, centerY, 0)
+    key.current.target.updateMatrixWorld()
+  }, [centerY])
+  const ext = size * 2.6
   return (
-    <Environment resolution={256} frames={Infinity}>
-      <color attach="background" args={[`rgb(${amb},${amb},${amb})`]} />
-      <group rotation={[0, (light.rotation * Math.PI) / 180, 0]}>
-        {RIGS[light.preset].map((s, k) => {
+    <>
+      <Environment
+        files={`${ASSETS}hdri/${ENVS[light.env].file}.hdr`}
+        environmentIntensity={light.envIntensity * exposure}
+        environmentRotation={[0, rot, 0]}
+        resolution={256}
+        frames={Infinity}
+      >
+        {RIGS[light.accent].map((s, k) => {
           const len = Math.hypot(...s.pos)
           const pos = s.pos.map((v) => (v / len) * 10) as [number, number, number]
           return (
             <Lightformer
-              key={k}
+              key={light.accent + k}
               form={s.form}
-              intensity={s.intensity * light.intensity * 2.2}
+              intensity={s.intensity * light.accentIntensity * 0.9}
               color={s.color ?? white}
               scale={[s.scale[0], s.scale[1], 1]}
               position={pos}
@@ -220,8 +359,40 @@ function Lights({ light }: { light: StudioState['light'] }) {
             />
           )
         })}
-      </group>
-    </Environment>
+      </Environment>
+      {light.key > 0 && (
+        <directionalLight
+          ref={key}
+          position={dir.multiplyScalar(size * 6).add(new THREE.Vector3(0, centerY, 0)).toArray()}
+          intensity={light.key * exposure * 2.2}
+          color={white}
+          castShadow
+          shadow-mapSize={[2048, 2048]}
+          shadow-bias={-0.0004}
+          shadow-normalBias={size * 0.002}
+          shadow-camera-left={-ext}
+          shadow-camera-right={ext}
+          shadow-camera-top={ext}
+          shadow-camera-bottom={-ext}
+          shadow-camera-near={1}
+          shadow-camera-far={size * 14}
+        />
+      )}
+    </>
+  )
+}
+
+/** Effets de l'aperçu : occlusion (ombres dans les recoins), flou d'arrière-plan, grain, vignettage. */
+function Effects({ enabled, size, centerY, fStop }: { enabled: boolean; size: number; centerY: number; fStop: number }) {
+  return (
+    <EffectComposer enabled={enabled} multisampling={4} renderPriority={1}>
+      <N8AO aoRadius={size * 0.12} distanceFalloff={1} intensity={2} quality="medium" halfRes />
+      {/* Mise au point sur le produit ; la zone nette s'élargit quand on ferme le diaphragme */}
+      <DepthOfField target={[0, centerY, 0]} focusRange={size * 0.9 * Math.pow(fStop / 2.8, 0.7)} bokehScale={Math.min(4, Math.max(0.5, 8 / fStop))} />
+      <ToneMapping mode={ToneMappingMode.NEUTRAL} />
+      <Vignette offset={0.35} darkness={0.3} />
+      <Noise opacity={0.02} />
+    </EffectComposer>
   )
 }
 
@@ -331,6 +502,7 @@ function Renderer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finalRender])
 
+  // L'aperçu est dessiné par les effets ; ici on ne s'occupe que du rendu final
   useFrame(() => {
     const tracer = pt.current
     if (finalRender && tracer) {
@@ -348,24 +520,23 @@ function Renderer({
       }
       return
     }
-    gl.render(scene, camera)
-  }, 1)
+    if (finalRender) gl.render(scene, camera)
+  }, 2)
 
   useEffect(() => {
     apiRef.current = {
       snapshot: async (longSide) => {
         const canvas = gl.domElement
         if (!finalRender) {
-          // Aperçu : on refait une image à la taille demandée
+          // Aperçu : on agrandit le rendu le temps de deux images (avec les effets), puis on capture
           const prev = gl.getPixelRatio()
           const css = gl.domElement.getBoundingClientRect()
           gl.setPixelRatio(longSide / Math.max(css.width, css.height))
           gl.setSize(css.width, css.height, false)
-          gl.render(scene, camera)
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
           const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'))
           gl.setPixelRatio(prev)
           gl.setSize(css.width, css.height, false)
-          gl.render(scene, camera)
           if (!blob) throw new Error('export')
           return blob
         }
@@ -406,15 +577,20 @@ export default function StudioScene({
       ? { w: state.dims.w, h: state.dims.d, d: state.dims.h }
       : state.dims
   const size = Math.max(outer.w, outer.h, outer.d)
-  const center = outer.h / 2
+  const footprint = Math.hypot(outer.w, outer.d)
+  const base = state.decor === 'podiums' ? podiumHeight(size) : 0
+  const center = base + outer.h / 2
   const slabTilt = -0.1
+  const bg = state.decor === 'podiums' ? (PALETTES[state.palette] ?? PALETTES[0]).bg : state.decor === 'cosy' ? '#3a2e25' : state.backdrop.color
 
   return (
     <Canvas
       dpr={dpr}
-      gl={{ preserveDrawingBuffer: true, antialias: true }}
+      shadows
+      gl={{ preserveDrawingBuffer: true, antialias: false }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.NeutralToneMapping
+        gl.toneMappingExposure = 1
         gl.domElement.addEventListener('webglcontextlost', (e) => {
           e.preventDefault()
           onLost()
@@ -422,12 +598,19 @@ export default function StudioScene({
       }}
       camera={{ fov: 30, position: [0, 10, 60] }}
     >
-      <ToneExposure exposure={state.exposure} />
-      <color attach="background" args={[state.backdrop.color]} />
-      <Lights light={state.light} />
-      <Sweep size={size} backdrop={state.backdrop} />
+      <DevHook />
+      <SoftShadows size={22} samples={14} focus={0.4} />
+      <color attach="background" args={[bg]} />
+      <Suspense fallback={null}>
+        <Lights light={state.light} exposure={state.exposure} size={size} centerY={center} />
+      </Suspense>
+      <Suspense fallback={null}>
+        {state.decor === 'studio' && <Sweep size={size} color={state.backdrop.color} fabric={state.backdrop.fabric} />}
+        {state.decor === 'podiums' && <PodiumsDecor size={size} footprint={footprint} palette={state.palette} mat={state.podiumMat} />}
+        {state.decor === 'cosy' && <CosyDecor size={size} w={outer.w} d={outer.d} props={state.props} />}
+      </Suspense>
 
-      <group rotation={[0, (state.rotation * Math.PI) / 180, 0]}>
+      <group position={[0, base, 0]} rotation={[0, (state.rotation * Math.PI) / 180, 0]}>
         {box ? (
           <>
             <group position={[0, lift, 0]}>
@@ -448,7 +631,6 @@ export default function StudioScene({
         )}
       </group>
 
-      <ContactShadows userData={{ rasterOnly: true }} position={[0, 0.02, 0]} scale={size * 3} far={size} blur={2.4} opacity={0.55} resolution={512} />
       <OrbitControls
         makeDefault
         enabled={!finalRender}
@@ -462,18 +644,15 @@ export default function StudioScene({
         target={[0, center, 0]}
       />
       <CameraRig focal={state.focal} radius={Math.hypot(outer.w, outer.h, outer.d) / 2} center={center} resetKey={resetKey} aspect={aspectRatio(state.aspect)} />
+      <Effects enabled={!finalRender} size={size} centerY={center} fStop={state.fStop} />
       <Renderer finalRender={finalRender} samples={samples} fStop={state.fStop} onProgress={onProgress} onError={onError} apiRef={apiRef} />
     </Canvas>
   )
 }
 
-function ToneExposure({ exposure }: { exposure: number }) {
-  const gl = useThree((s) => s.gl)
+function DevHook() {
   const camera = useThree((s) => s.camera)
   const controls = useThree((s) => s.controls)
   if (import.meta.env.DEV) (window as unknown as { __studio: unknown }).__studio = { camera, controls }
-  useEffect(() => {
-    gl.toneMappingExposure = exposure
-  }, [gl, exposure])
   return null
 }

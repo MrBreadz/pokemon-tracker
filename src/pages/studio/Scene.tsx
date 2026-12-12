@@ -108,34 +108,60 @@ function AcrylicCase({ dims }: { dims: Dims }) {
   )
 }
 
+/** Rectangle aux coins arrondis, UV de 0 à 1 (pour plaquer une photo sans ses coins). */
+function roundedRect(w: number, h: number, r: number) {
+  const s = new THREE.Shape()
+  const x = -w / 2, y = -h / 2
+  s.moveTo(x + r, y)
+  s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r)
+  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h)
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r)
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y)
+  const g = new THREE.ShapeGeometry(s, 8)
+  const pos = g.attributes.position as THREE.BufferAttribute
+  const uv = g.attributes.uv as THREE.BufferAttribute
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / w + 0.5, pos.getY(i) / h + 0.5)
+  return g
+}
+
 function Slab({ dims, tex, mode }: { dims: Dims; tex: Textures; mode: 'photo' | 'carte' }) {
   const content = useTex(tex.content)
   const label = useTex(tex.label)
   const shell = useMemo(() => acrylic(dims.d), [dims.d])
   useEffect(() => () => shell.dispose(), [shell])
+  const face = useMemo(() => roundedRect(dims.w, dims.h, 0.16), [dims.w, dims.h])
+  useEffect(() => () => face.dispose(), [face])
   const lw = dims.w * 0.88
   const lh = lw * (300 / 1024)
   const cardW = 6.3, cardH = 8.8
+  if (mode === 'photo') {
+    // La photo montre déjà le slab avec son boîtier : on en fait une plaque épaisse (pas de second boîtier)
+    return (
+      <group position={[0, dims.h / 2, 0]}>
+        <RoundedBox args={[dims.w, dims.h, dims.d]} radius={0.16} smoothness={4} castShadow receiveShadow>
+          <meshPhysicalMaterial color="#e9ecef" roughness={0.18} transmission={0.35} thickness={dims.d} ior={1.49} clearcoat={1} clearcoatRoughness={0.05} />
+        </RoundedBox>
+        <mesh geometry={face} position={[0, 0, dims.d / 2 + 0.01]}>
+          {/* key : nouvelle matière quand la photo arrive (sinon la texture n'est pas prise en compte) */}
+          <meshPhysicalMaterial key={content?.uuid ?? 'vide'} map={content} color={content ? '#ffffff' : '#dddddd'} roughness={0.3} clearcoat={1} clearcoatRoughness={0.04} />
+        </mesh>
+        <mesh geometry={face} position={[0, 0, -dims.d / 2 - 0.01]} rotation={[0, Math.PI, 0]}>
+          <meshPhysicalMaterial color="#d9dde2" roughness={0.25} clearcoat={1} clearcoatRoughness={0.05} />
+        </mesh>
+      </group>
+    )
+  }
   return (
     <group position={[0, dims.h / 2, 0]}>
       <RoundedBox args={[dims.w, dims.h, dims.d]} radius={0.16} smoothness={4} material={shell} />
-      {mode === 'photo' ? (
-        <mesh castShadow>
-          <planeGeometry args={[dims.w * 0.9, dims.h * 0.93]} />
-          <meshPhysicalMaterial map={content} color={content ? '#ffffff' : '#dddddd'} roughness={0.35} side={THREE.DoubleSide} />
-        </mesh>
-      ) : (
-        <>
-          <mesh castShadow position={[0, dims.h / 2 - 0.45 - lh / 2, 0]}>
-            <planeGeometry args={[lw, lh]} />
-            <meshPhysicalMaterial map={label} roughness={0.5} side={THREE.DoubleSide} />
-          </mesh>
-          <mesh castShadow position={[0, dims.h / 2 - 0.45 - lh - 0.35 - cardH / 2, 0]}>
-            <planeGeometry args={[cardW, cardH]} />
-            <meshPhysicalMaterial map={content} color={content ? '#ffffff' : '#dddddd'} roughness={0.28} metalness={0.05} side={THREE.DoubleSide} />
-          </mesh>
-        </>
-      )}
+      <mesh castShadow position={[0, dims.h / 2 - 0.45 - lh / 2, 0]}>
+        <planeGeometry args={[lw, lh]} />
+        <meshPhysicalMaterial map={label} roughness={0.5} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh castShadow position={[0, dims.h / 2 - 0.45 - lh - 0.35 - cardH / 2, 0]}>
+        <planeGeometry args={[cardW, cardH]} />
+        <meshPhysicalMaterial map={content} color={content ? '#ffffff' : '#dddddd'} roughness={0.28} metalness={0.05} side={THREE.DoubleSide} />
+      </mesh>
     </group>
   )
 }

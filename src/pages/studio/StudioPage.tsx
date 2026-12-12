@@ -256,14 +256,15 @@ export default function StudioPage() {
         </div>
       </div>
 
-      <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-        {/* Scène */}
-        <div className="flex min-w-0 flex-col gap-3">
-          <div className="glass grid place-items-center overflow-hidden p-2 md:p-3">
+      <div className="mt-6 grid gap-5 [--sh:34svh] lg:grid-cols-[minmax(0,1fr)_360px] lg:[--sh:72vh]">
+        {/* Scène : reste visible pendant qu'on fait défiler les réglages
+            (ordinateur : toute la colonne ; mobile : l'aperçu seul, en haut de l'écran) */}
+        <div className="flex min-w-0 flex-col gap-3 max-lg:contents lg:sticky lg:top-4 lg:self-start">
+          <div className="glass grid place-items-center overflow-hidden p-2 max-lg:sticky max-lg:top-2 max-lg:z-20 max-lg:bg-surface-solid md:p-3">
             <div
               ref={stage}
               className="relative overflow-hidden rounded-[16px] bg-[#111]"
-              style={{ aspectRatio: String(ratio), width: `min(100%, calc(72vh * ${ratio}))` }}
+              style={{ aspectRatio: String(ratio), width: `min(100%, calc(var(--sh) * ${ratio}))` }}
             >
               <SceneBoundary key={canvasKey} onCrash={onLost}>
               <Suspense fallback={<p className="grid size-full place-items-center text-xs text-[#aaa]">Chargement du studio 3D…</p>}>
@@ -325,7 +326,7 @@ export default function StudioPage() {
               </>
             )}
           </div>
-          <p className="px-1 text-[11px] text-text-3">Fais tourner la caméra en glissant sur l’image, zoome avec la molette ou en pinçant.</p>
+          <p className="hidden px-1 text-[11px] text-text-3 lg:block">Fais tourner la caméra en glissant sur l’image, zoome avec la molette ou en pinçant.</p>
         </div>
 
         {/* Réglages */}

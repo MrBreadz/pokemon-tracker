@@ -174,6 +174,7 @@ Claude Code choisit et **propose** la stack (voir section 9), mais elle doit res
 - 3.8 Studio photo 3D (WIP, `src/pages/studio/`) : three.js + @react-three/fiber/drei, rendu final `three-gpu-pathtracer` **0.0.28** (dernière version WebGL ; les suivantes exigent WebGPU). Export PNG seulement, rien n'est stocké. Les photos Firebase ne sont lisibles par la 3D qu'après le réglage CORS du bucket. Rendu final non testable sur la machine cloud (pas de carte graphique) → testé par Clément.
 - 3.8.1 Studio : caméra bloquée devant le fond, environnement d'éclairage unique (frames=Infinity, plus de remontage), relance après perte du contexte WebGL ✅
 - 3.9 Studio option A : HDRI Poly Haven (`public/studio/hdri`), matières (`public/studio/tex`), objets glb compressés meshopt (`public/studio/models`, crédits dans `CREDITS.txt`), ombres douces (SoftShadows + lumière principale), effets d'aperçu (N8AO, flou, tone mapping, vignette, grain via @react-three/postprocessing), décors Studio / Podiums / Coin cosy ✅
+- 3.9.1 Studio : slab « photo » = plaque épaisse sans coque acrylique (évite le double boîtier), aperçu collant (colonne sur ordinateur, aperçu seul sur mobile) ✅
 - Studio, choix de Clément (12/12/2026) : moteur **A puis B** (A = réalisme navigateur : HDRI, matières scannées, ombres douces, flou, débruitage ; B = path tracer WebGPU) ; décors prédéfinis **Podiums / socles** et **Coin cosy**.
 - Plus tard : Vitrine (de zéro), prix `pokemon-monitor`
 

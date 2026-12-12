@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.9.1 — Studio : slab sans double boîtier, aperçu toujours visible (12 décembre 2026)
+
+- Slab avec ta photo : plus de coque transparente ajoutée par-dessus (la photo montre déjà le boîtier). Le slab devient une plaque épaisse avec ta photo et un reflet brillant. Le mode « carte + étiquette » garde sa coque.
+- L'aperçu reste visible pendant qu'on fait défiler les réglages : toute la colonne sur ordinateur, l'aperçu seul (plus compact) en haut de l'écran sur mobile.
+
 ## 3.9 — Studio : rendu plus réaliste et décors (12 décembre 2026)
 
 - Aperçu bien plus photographique : vraies ambiances lumineuses photographiées à 360° (studio softbox, loft lumière du jour, studio chaud, studio néon, intérieur cosy), ombres douces portées, ombres de contact dans les recoins, flou d'arrière-plan visible directement dans l'aperçu, léger grain et vignettage d'objectif.

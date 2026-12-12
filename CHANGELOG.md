@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.10 — Studio : mises en scène sur photo (12 décembre 2026)
+
+- Nouvel onglet **Mises en scène** dans le Studio (à côté de « Studio 3D ») : une vraie photo de décor, l'angle de vue de la photo, et on choisit seulement les items à poser dedans.
+- **Créer une mise en scène** : choisir une photo, puis placer les 4 coins de chaque emplacement (1 à 3) sur un objet de la photo qui a la taille de l'item (slab, carte nue, booster). L'app retrouve l'angle et la distance de l'appareil photo à partir de ces coins, et les items 3D viennent se poser exactement à la place des objets d'origine (en les recouvrant).
+- Items : depuis la collection (cartes gradées, boosters) ou photo importée, avec recadrage en perspective. Une carte nue se découpe dans la photo de son slab.
+- **Raccord avec la photo** (enregistré avec la scène) : lumière, direction, exposition, saturation, chaleur, grain et flou, appliqués aux items seulement.
+- Export PNG à la taille de la photo de fond, aperçu ou rendu final.
+- Les photos de décor sont stockées dans ton espace privé (Firebase Storage), jamais dans le code public. L'export a besoin du réglage CORS du stockage (une seule fois).
+
 ## 3.9.1 — Studio : slab sans double boîtier, aperçu toujours visible (12 décembre 2026)
 
 - Slab avec ta photo : plus de coque transparente ajoutée par-dessus (la photo montre déjà le boîtier). Le slab devient une plaque épaisse avec ta photo et un reflet brillant. Le mode « carte + étiquette » garde sa coque.

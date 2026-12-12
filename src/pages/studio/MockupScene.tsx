@@ -78,6 +78,7 @@ function FixedCamera({ cam }: { cam: ReturnType<typeof solveCamera> }) {
     camera.aspect = size.width / size.height
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()
+    if (import.meta.env.DEV) (window as unknown as { __mockup: unknown }).__mockup = { camera, cam }
   }, [cam, camera, size])
   return null
 }

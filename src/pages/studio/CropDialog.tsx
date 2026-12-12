@@ -50,7 +50,7 @@ export default function CropDialog({ src, quad, title, onDone, onClose }: {
           </div>
           <button type="button" onClick={onClose} className="rounded-md px-2 py-1 text-sm text-text-2 hover:bg-accent-soft hover:text-accent" aria-label="Fermer">✕</button>
         </div>
-        <div className="mt-4 grid min-h-0 flex-1 place-items-center overflow-hidden rounded-2xl bg-[#e9e9ee]">
+        <div className="mt-4 grid min-h-0 flex-1 place-items-center overflow-hidden rounded-2xl bg-[#e9e9ee] p-4">
           <div
             ref={box}
             className="relative touch-none select-none"
@@ -64,7 +64,7 @@ export default function CropDialog({ src, quad, title, onDone, onClose }: {
             onPointerLeave={() => setDrag(null)}
           >
             <canvas ref={preview} className="absolute inset-0 size-full" />
-            <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 size-full">
+            <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 size-full overflow-visible">
               <path d={`M0 0H${W}V${H}H0Z M${q.map((p) => p.join(' ')).join(' L')}Z`} fill="rgba(10,12,24,.45)" fillRule="evenodd" />
               <polygon points={q.map((p) => p.join(',')).join(' ')} fill="none" stroke="#fff" strokeWidth={handle * 0.18} />
               <polygon points={q.map((p) => p.join(',')).join(' ')} fill="none" stroke="#2f3ee8" strokeWidth={handle * 0.08} strokeDasharray={`${handle * 0.5} ${handle * 0.3}`} />

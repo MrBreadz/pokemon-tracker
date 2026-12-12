@@ -98,7 +98,7 @@ export default function PlateEditor({ plate, onSave, onDelete, onClose }: {
         </div>
 
         <div className="grid min-h-0 flex-1 gap-4 overflow-auto p-4 md:grid-cols-[minmax(0,1fr)_280px] md:px-5">
-          <div className="grid min-h-[240px] place-items-center rounded-2xl bg-[#e9e9ee]">
+          <div className="grid min-h-[240px] place-items-center rounded-2xl bg-[#e9e9ee] p-4">
             {url && size ? (
               <div
                 ref={box}
@@ -113,7 +113,7 @@ export default function PlateEditor({ plate, onSave, onDelete, onClose }: {
                 onPointerLeave={() => setDrag(null)}
               >
                 <img src={url} alt="" className="absolute inset-0 size-full" draggable={false} />
-                <svg viewBox={`0 0 ${aspect} 1`} preserveAspectRatio="none" className="absolute inset-0 size-full">
+                <svg viewBox={`0 0 ${aspect} 1`} preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
                   {slots.map((s, i) => {
                     const pts = s.quad.map(([x, y]) => `${x * aspect},${y}`).join(' ')
                     const on = i === active

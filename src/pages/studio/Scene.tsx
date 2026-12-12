@@ -141,7 +141,8 @@ function Slab({ dims, tex, mode }: { dims: Dims; tex: Textures; mode: 'photo' | 
 function Sweep({ size, backdrop }: { size: number; backdrop: Backdrop }) {
   const geom = useMemo(() => {
     const S = size
-    const width = S * 14, front = S * 8, back = S * 0.9, R = S * 2.2, wall = S * 9
+    // Très grand : la caméra ne doit jamais pouvoir sortir du fond
+    const width = S * 60, front = S * 30, back = S * 0.9, R = S * 3, wall = S * 30
     const prof: [number, number][] = [] // (z, y)
     for (let i = 0; i <= 10; i++) prof.push([front - (front + back) * (i / 10), 0])
     for (let i = 1; i <= 24; i++) {
@@ -198,9 +199,10 @@ function Sweep({ size, backdrop }: { size: number; backdrop: Backdrop }) {
 function Lights({ light }: { light: StudioState['light'] }) {
   const white = kelvin(light.kelvin)
   const amb = Math.round(light.ambient * 150)
-  const key = JSON.stringify(light)
+  // Un seul environnement, mis à jour en continu : le recréer à chaque réglage
+  // épuisait la carte graphique (écran noir).
   return (
-    <Environment key={key} resolution={512} frames={1}>
+    <Environment resolution={256} frames={Infinity}>
       <color attach="background" args={[`rgb(${amb},${amb},${amb})`]} />
       <group rotation={[0, (light.rotation * Math.PI) / 180, 0]}>
         {RIGS[light.preset].map((s, k) => {
@@ -381,8 +383,9 @@ function Renderer({
 /* ------------------------------------------------------------------ */
 
 export default function StudioScene({
-  state, tex, finalRender, samples, dpr, onProgress, onError, apiRef, resetKey,
+  state, tex, finalRender, samples, dpr, onProgress, onError, onLost, apiRef, resetKey,
 }: {
+  onLost: () => void
   onError: () => void
   state: StudioState
   tex: Textures
@@ -412,6 +415,10 @@ export default function StudioScene({
       gl={{ preserveDrawingBuffer: true, antialias: true }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.NeutralToneMapping
+        gl.domElement.addEventListener('webglcontextlost', (e) => {
+          e.preventDefault()
+          onLost()
+        })
       }}
       camera={{ fov: 30, position: [0, 10, 60] }}
     >
@@ -449,7 +456,9 @@ export default function StudioScene({
         minPolarAngle={0.1}
         maxPolarAngle={Math.PI / 2 - 0.02}
         minDistance={size * 0.8}
-        maxDistance={size * 12}
+        maxDistance={size * 6 * Math.max(1, state.focal / 45)}
+        minAzimuthAngle={-Math.PI * 0.45}
+        maxAzimuthAngle={Math.PI * 0.45}
         target={[0, center, 0]}
       />
       <CameraRig focal={state.focal} radius={Math.hypot(outer.w, outer.h, outer.d) / 2} center={center} resetKey={resetKey} aspect={aspectRatio(state.aspect)} />

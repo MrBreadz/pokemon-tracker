@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.8.1 — Studio : corrections (12 décembre 2026)
+
+- La caméra ne peut plus passer derrière le fond (fond agrandi, rotation limitée à l'avant du produit).
+- Plus d'écran noir figé en changeant les réglages : l'éclairage n'est plus recréé à chaque modification (cela saturait la carte graphique).
+- Si la 3D s'interrompt malgré tout, un bouton « Relancer l'aperçu » la redémarre en gardant tes réglages.
+
 ## 3.8 — Studio photo 3D, en test (11 décembre 2026)
 
 - Nouvel onglet **Studio** (marqué WIP) : un produit de la collection (ou tes propres photos) mis en scène en 3D.

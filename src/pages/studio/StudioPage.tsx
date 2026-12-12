@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useCollections } from '../../lib/data/collections'
 import { imageSrc } from '../../lib/images'
 import type { GradedItem, SealedItem } from '../../lib/types'
@@ -49,6 +49,21 @@ function Range({ label, value, min, max, step, onChange, format }: {
   )
 }
 
+/** Si la 3D plante, on affiche un bouton pour la relancer au lieu d'un écran noir figé. */
+class SceneBoundary extends Component<{ onCrash: () => void; children: ReactNode }, { crashed: boolean }> {
+  state = { crashed: false }
+  static getDerivedStateFromError() {
+    return { crashed: true }
+  }
+  componentDidCatch(e: unknown) {
+    console.error('Studio 3D', e)
+    this.props.onCrash()
+  }
+  render() {
+    return this.state.crashed ? null : this.props.children
+  }
+}
+
 function webglOk() {
   try {
     return !!document.createElement('canvas').getContext('webgl2')
@@ -70,6 +85,8 @@ export default function StudioPage() {
   const [resetKey, setResetKey] = useState('init')
 
   const [finalRender, setFinal] = useState(false)
+  const [lost, setLost] = useState(false)
+  const [canvasKey, setCanvasKey] = useState(0)
   const [quality, setQuality] = useState<Quality>('standard')
   const [progress, setProgress] = useState({ n: 0, ready: false })
   const [dpr, setDpr] = useState(() => Math.min(2, window.devicePixelRatio || 1))
@@ -179,6 +196,16 @@ export default function StudioPage() {
     setDpr(Math.min(2, window.devicePixelRatio || 1))
   }
   const onProgress = useCallback((n: number, ready: boolean) => setProgress({ n, ready }), [])
+  const onLost = useCallback(() => {
+    setLost(true)
+    setFinal(false)
+  }, [])
+  function relaunch() {
+    setDpr(Math.min(2, window.devicePixelRatio || 1))
+    setCanvasKey((k) => k + 1)
+    setLost(false)
+    setResetKey(String(Date.now()))
+  }
   const onRenderError = useCallback(() => {
     setFinal(false)
     setDpr(Math.min(2, window.devicePixelRatio || 1))
@@ -236,6 +263,7 @@ export default function StudioPage() {
               className="relative overflow-hidden rounded-[16px] bg-[#111]"
               style={{ aspectRatio: String(ratio), width: `min(100%, calc(72vh * ${ratio}))` }}
             >
+              <SceneBoundary key={canvasKey} onCrash={onLost}>
               <Suspense fallback={<p className="grid size-full place-items-center text-xs text-[#aaa]">Chargement du studio 3D…</p>}>
                 <StudioScene
                   state={s}
@@ -245,10 +273,21 @@ export default function StudioPage() {
                   dpr={dpr}
                   onProgress={onProgress}
                   onError={onRenderError}
+                  onLost={onLost}
                   apiRef={apiRef}
                   resetKey={resetKey}
                 />
               </Suspense>
+              </SceneBoundary>
+              {lost && (
+                <div className="absolute inset-0 grid place-items-center bg-[#0b0d18]/80 p-6 text-center text-white">
+                  <div>
+                    <p className="text-sm font-semibold">L’aperçu 3D s’est interrompu</p>
+                    <p className="mt-1 text-xs text-white/70">La carte graphique a été saturée. Tes réglages sont conservés.</p>
+                    <button type="button" onClick={relaunch} className="btn-primary mt-4 h-10 px-5 text-[13px]">Relancer l’aperçu</button>
+                  </div>
+                </div>
+              )}
               {finalRender && (
                 <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center gap-2 rounded-full bg-[#0b0d18]/65 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur" role="status">
                   {!progress.ready ? 'Préparation du rendu…' : progress.n >= target ? 'Rendu terminé' : `Rendu en cours · ${progress.n} / ${target}`}

@@ -132,10 +132,15 @@ export default function DashboardPage() {
                 <p className={`mt-0.5 text-xs font-semibold tabular-nums ${t.plusValue >= 0 ? 'text-positive' : 'text-negative'}`}>{t.plusValuePct == null ? '—' : pct(t.plusValuePct)}</p>
               </div>
               <div className="glass-sub p-3.5">
-                <p className="text-[13px] font-semibold">Revente</p>
+                <p className="text-[13px] font-semibold">Valeur à la revente</p>
                 <p className="mt-3 text-[11px] text-text-2 tabular-nums">{rev.qte} items · capital {euro(rev.capital)}</p>
-                <p className={`mt-2 text-[26px] font-semibold tracking-tight tabular-nums ${rev.benefice >= 0 ? 'text-positive' : 'text-negative'}`}>{signedEuro(rev.benefice)}</p>
-                <p className={`mt-0.5 text-xs font-semibold tabular-nums ${rev.benefice >= 0 ? 'text-positive' : 'text-negative'}`}>{rev.beneficePct == null ? '—' : pct(rev.beneficePct)}</p>
+                <p className="mt-2 text-[26px] font-semibold tracking-tight tabular-nums">{euro(rev.valeur)}</p>
+                <p className="mt-0.5 text-xs tabular-nums">
+                  <span className="text-text-2">Bénéfice </span>
+                  <span className={`font-semibold ${rev.benefice >= 0 ? 'text-positive' : 'text-negative'}`}>
+                    {signedEuro(rev.benefice)}{rev.beneficePct == null ? '' : ` · ${pct(rev.beneficePct)}`}
+                  </span>
+                </p>
               </div>
             </div>
           </section>

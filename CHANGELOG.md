@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.10.1 — Dashboard : bloc revente (13 décembre 2026)
+
+- Le bloc « Revente » devient **« Valeur à la revente »** : en grand, la valeur marché totale des items marqués pour revente (prix d'achat à défaut de prix marché) ; en dessous, en petit, le bénéfice que tu en retires (€ et %). Le nombre d'items et le capital restent affichés.
+
 ## 3.10 — Studio : mises en scène sur photo (12 décembre 2026)
 
 - Nouvel onglet **Mises en scène** dans le Studio (à côté de « Studio 3D ») : une vraie photo de décor, l'angle de vue de la photo, et on choisit seulement les items à poser dedans.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.10.2 — Studio : aperçu qui ne s'interrompt plus (13 décembre 2026)
+
+- Correction : en changeant de mise en scène (ou en cliquant « Relancer l'aperçu »), l'ancienne vue 3D libérait sa carte graphique et l'app prenait ça pour une panne : le message « L'aperçu 3D s'est interrompu » s'affichait à tort. Même correction dans le Studio 3D.
+- Les images des items ne sont plus recalculées à chaque réglage enregistré (plus léger pour la carte graphique).
+
 ## 3.10.1 — Dashboard : bloc revente (13 décembre 2026)
 
 - Le bloc « Revente » devient **« Valeur à la revente »** : en grand, la valeur marché totale des items marqués pour revente (prix d'achat à défaut de prix marché) ; en dessous, en petit, le bénéfice que tu en retires (€ et %). Le nombre d'items et le capital restent affichés.

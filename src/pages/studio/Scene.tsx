@@ -608,6 +608,14 @@ export default function StudioScene({
   const base = state.decor === 'podiums' ? podiumHeight(size) : 0
   const center = base + outer.h / 2
   const slabTilt = -0.1
+  // à la fermeture de la vue, r3f libère volontairement le contexte WebGL : ce n'est pas une panne
+  const alive = useRef(true)
+  useLayoutEffect(() => {
+    alive.current = true
+    return () => {
+      alive.current = false
+    }
+  }, [])
   const bg = state.decor === 'podiums' ? (PALETTES[state.palette] ?? PALETTES[0]).bg : state.decor === 'cosy' ? '#3a2e25' : state.backdrop.color
 
   return (
@@ -620,7 +628,7 @@ export default function StudioScene({
         gl.toneMappingExposure = 1
         gl.domElement.addEventListener('webglcontextlost', (e) => {
           e.preventDefault()
-          onLost()
+          if (alive.current) onLost()
         })
       }}
       camera={{ fov: 30, position: [0, 10, 60] }}

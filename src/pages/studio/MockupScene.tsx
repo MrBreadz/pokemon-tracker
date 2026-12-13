@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useLayoutEffect, useMemo } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
@@ -110,6 +110,14 @@ export default function MockupScene({ plate, textures, finalRender, samples, dpr
   }, [ref0, W, H])
   const look = plate.look
   const env = ENVS[look.env as EnvPreset] ?? ENVS.softbox
+  // à la fermeture de la vue, r3f libère volontairement le contexte WebGL : ce n'est pas une panne
+  const alive = useRef(true)
+  useLayoutEffect(() => {
+    alive.current = true
+    return () => {
+      alive.current = false
+    }
+  }, [])
   return (
     <Canvas
       dpr={dpr}
@@ -120,7 +128,7 @@ export default function MockupScene({ plate, textures, finalRender, samples, dpr
         scene.background = null
         gl.domElement.addEventListener('webglcontextlost', (e) => {
           e.preventDefault()
-          onLost()
+          if (alive.current) onLost()
         })
       }}
       camera={{ fov: cam.fov, near: 1, far: 3000 }}

@@ -76,17 +76,20 @@ export default function MockupMode() {
   }, [plate?.id])
 
   const livePlate = useMemo(() => (plate ? { ...plate, look } : null), [plate, look])
-  const current = (plate && picks[plate.id]) || {}
+  const current = useMemo(() => (plate && picks[plate.id]) || {}, [plate, picks])
 
+  // seuls la forme des emplacements et les items choisis comptent : un réglage enregistré
+  // (nouvel objet « plate » renvoyé par Firestore) ne recalcule pas les images
+  const slotKinds = plate?.slots.map((s) => s.kind).join(',') ?? ''
   const textures = useMemo(() => {
     const out: Record<number, HTMLCanvasElement | undefined> = {}
-    if (!plate) return out
-    plate.slots.forEach((slot, i) => {
+    slotKinds.split(',').forEach((kind, i) => {
       const p = current[i]
-      if (p) out[i] = warp(p.src, p.quad, SLOT_SIZES[slot.kind].w / SLOT_SIZES[slot.kind].h, 1600)
+      const size = SLOT_SIZES[kind as SlotKind]
+      if (p && size) out[i] = warp(p.src, p.quad, size.w / size.h, 1600)
     })
     return out
-  }, [plate, current])
+  }, [slotKinds, current])
 
   /* ---------- Items ---------- */
   const options = useCallback((kind: SlotKind) => {

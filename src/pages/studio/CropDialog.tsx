@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Pt, Quad, Source } from './imaging'
 import { autoQuad } from './imaging'
+import Loupe from './Loupe'
 
 /**
  * Recadrage en perspective : on place les 4 coins sur les coins de la face du produit,
@@ -19,6 +20,23 @@ export default function CropDialog({ src, quad, title, onDone, onClose }: {
   const W = src instanceof HTMLImageElement ? src.naturalWidth : src.width
   const H = src instanceof HTMLImageElement ? src.naturalHeight : src.height
   const preview = useRef<HTMLCanvasElement>(null)
+  const [boxSize, setBoxSize] = useState({ w: 1, h: 1 })
+  // image de la loupe : l'URL de la photo, ou une copie de la photo importée
+  const loupeSrc = useMemo(() => {
+    if (src instanceof HTMLImageElement) return src.currentSrc || src.src
+    try {
+      const max = 1600
+      const k = Math.min(1, max / Math.max(src.width, src.height))
+      if (k === 1) return src.toDataURL('image/jpeg', 0.9)
+      const c = document.createElement('canvas')
+      c.width = Math.round(src.width * k)
+      c.height = Math.round(src.height * k)
+      c.getContext('2d')!.drawImage(src, 0, 0, c.width, c.height)
+      return c.toDataURL('image/jpeg', 0.9)
+    } catch {
+      return null
+    }
+  }, [src])
 
   useEffect(() => {
     const c = preview.current
@@ -82,12 +100,15 @@ export default function CropDialog({ src, quad, title, onDone, onClose }: {
                   aria-label={['Coin haut gauche', 'Coin haut droit', 'Coin bas droit', 'Coin bas gauche'][k]}
                   onPointerDown={(e) => {
                     e.preventDefault()
+                    const r = box.current!.getBoundingClientRect()
+                    setBoxSize({ w: r.width, h: r.height })
                     ;(e.target as Element).setPointerCapture?.(e.pointerId)
                     setDrag(k)
                   }}
                 />
               ))}
             </svg>
+            {drag !== null && loupeSrc && <Loupe src={loupeSrc} x={q[drag][0] / W} y={q[drag][1] / H} boxW={boxSize.w} boxH={boxSize.h} />}
           </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2">

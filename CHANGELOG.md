@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.11 — Studio : premier plan détouré et loupe (13 décembre 2026)
+
+- **Premier plan** dans l'éditeur de mise en scène : « + Détourer un élément de premier plan », puis clic tout autour de ce qui passe devant les items (câble, main, objet…), avec autant de points que voulu. Ces zones de la photo sont remises par-dessus les items, dans l'aperçu comme dans l'export.
+- Chaque masque est un calque : nom modifiable, activer / désactiver (œil), supprimer, curseur **Adoucir** pour un bord net ou doux.
+- Points : les petits ronds entre deux points en ajoutent un nouveau ; double-clic sur un point (ou « Retirer le point ») pour le retirer.
+- **Loupe ×3** au-dessus du point qu'on déplace, avec une croix au centre : dans l'éditeur de scène (coins et points) et dans la fenêtre de recadrage des items.
+
 ## 3.10.3 — Studio : supprimer une mise en scène (13 décembre 2026)
 
 - Bouton **Supprimer** à côté de « Modifier », au-dessus des vignettes des mises en scène : supprime la scène sélectionnée (avec confirmation) et sa photo de fond.

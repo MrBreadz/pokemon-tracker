@@ -179,6 +179,7 @@ Claude Code choisit et **propose** la stack (voir section 9), mais elle doit res
 - 3.10.1 Dashboard : bloc « Valeur à la revente » (valeur marché revente en grand, bénéfice € · % en petit dessous) ✅
 - 3.10.2 Studio : la perte de contexte WebGL volontaire de r3f au démontage du Canvas (`forceContextLoss`) n'est plus prise pour une panne (ref `alive`) ✅
 - 3.10.3 Studio : bouton « Supprimer » visible à côté de « Modifier » pour la mise en scène sélectionnée ✅
+- 3.11 Studio : masques de premier plan (`plate.masks`, points en liste plate, `feather` 0–1 → `featherPx`), remis par-dessus les items (SVG `mask` dans l'aperçu, `drawForeground` dans `look.ts` pour l'export) ; loupe ×3 (`Loupe.tsx`) dans l'éditeur et le recadrage. Choix de Clément : masques (pas de contour libre de l'item), adoucissement réglable, loupe au-dessus du doigt ✅
 - Studio, choix de Clément (12/12/2026) : moteur **A puis B** (A = réalisme navigateur : HDRI, matières scannées, ombres douces, flou, débruitage ; B = path tracer WebGPU) ; décors prédéfinis **Podiums / socles** et **Coin cosy**.
 - Plus tard : Vitrine (de zéro), prix `pokemon-monitor`
 

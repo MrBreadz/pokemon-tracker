@@ -3,14 +3,19 @@ import { collection, deleteDoc, doc, onSnapshot, serverTimestamp, setDoc, update
 import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage'
 import { db, storage } from '../firebase'
 import { trackWrite } from '../sync'
-import type { Quad } from '../../pages/studio/imaging'
-import type { Plate, PlateSlot } from '../../pages/studio/plate'
+import type { Pt, Quad } from '../../pages/studio/imaging'
+import type { Plate, PlateMask, PlateSlot } from '../../pages/studio/plate'
 
 // Firestore n'accepte pas les listes de listes : les 4 coins sont rangés en une liste de 8 nombres
 type StoredSlot = Omit<PlateSlot, 'quad'> & { quad: number[] }
 const toStored = (slots: PlateSlot[]): StoredSlot[] => slots.map((s) => ({ ...s, quad: s.quad.flat() }))
 const fromStored = (slots: StoredSlot[] = []): PlateSlot[] =>
   slots.map((s) => ({ ...s, quad: [0, 1, 2, 3].map((k) => [s.quad[k * 2], s.quad[k * 2 + 1]]) as Quad }))
+type StoredMask = Omit<PlateMask, 'points'> & { points: number[] }
+const masksToStored = (masks: PlateMask[]): StoredMask[] =>
+  masks.map(({ hidden, ...m }) => ({ ...m, hidden: !!hidden, points: m.points.flat() }))
+const masksFromStored = (masks: StoredMask[] = []): PlateMask[] =>
+  masks.map((m) => ({ ...m, points: Array.from({ length: m.points.length / 2 }, (_, k) => [m.points[k * 2], m.points[k * 2 + 1]] as Pt) }))
 
 /**
  * Mises en scène sur photo (« plaques ») : une fiche par scène dans users/{uid}/plates,
@@ -22,8 +27,8 @@ export function usePlates(uid: string | undefined) {
     if (!uid) return
     return onSnapshot(collection(db, 'users', uid, 'plates'), (s) => {
       const list = s.docs.map((d) => {
-        const data = d.data() as Omit<Plate, 'id' | 'slots'> & { slots: StoredSlot[] }
-        return { ...data, slots: fromStored(data.slots), id: d.id } as Plate
+        const data = d.data() as Omit<Plate, 'id' | 'slots' | 'masks'> & { slots: StoredSlot[]; masks?: StoredMask[] }
+        return { ...data, slots: fromStored(data.slots), masks: masksFromStored(data.masks), id: d.id } as Plate
       })
       list.sort((a, b) => a.label.localeCompare(b.label, 'fr'))
       setPlates(list)
@@ -53,13 +58,18 @@ export async function uploadPlateImage(uid: string, id: string, file: Blob) {
 }
 
 export function savePlate(uid: string, plate: Plate) {
-  const { id, slots, ...data } = plate
-  return trackWrite(setDoc(doc(db, 'users', uid, 'plates', id), { ...data, slots: toStored(slots), createdAt: data.createdAt ?? serverTimestamp() }))
+  const { id, slots, masks, ...data } = plate
+  return trackWrite(
+    setDoc(doc(db, 'users', uid, 'plates', id), { ...data, slots: toStored(slots), masks: masksToStored(masks ?? []), createdAt: data.createdAt ?? serverTimestamp() }),
+  )
 }
 
 export function updatePlate(uid: string, id: string, patch: Partial<Omit<Plate, 'id'>>) {
-  const { slots, ...rest } = patch
-  return trackWrite(updateDoc(doc(db, 'users', uid, 'plates', id), slots ? { ...rest, slots: toStored(slots) } : rest))
+  const { slots, masks, ...rest } = patch
+  const data: Record<string, unknown> = { ...rest }
+  if (slots) data.slots = toStored(slots)
+  if (masks) data.masks = masksToStored(masks)
+  return trackWrite(updateDoc(doc(db, 'users', uid, 'plates', id), data))
 }
 
 export async function deletePlate(uid: string, plate: Plate) {

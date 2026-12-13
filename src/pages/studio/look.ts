@@ -3,7 +3,7 @@
  * à l'item seul (la photo garde son rendu d'origine). Le même calcul sert à l'aperçu
  * (filtre SVG) et à l'export (pixels), pour que l'export ressemble à l'aperçu.
  */
-import type { PlateLook } from './plate'
+import { featherPx, type PlateLook, type PlateMask } from './plate'
 
 /** Matrice couleur 3×3 (sRGB) : saturation puis chaleur (plus de rouge, moins de bleu). */
 export function lookMatrix(l: PlateLook) {
@@ -52,7 +52,7 @@ function boxBlur(d: Uint8ClampedArray, w: number, h: number, r: number) {
 }
 
 /** Assemble la photo de fond et le calque des items (PNG transparent) en une image. */
-export async function composite(plate: CanvasImageSource, items: Blob, look: PlateLook, W: number, H: number) {
+export async function composite(plate: CanvasImageSource, items: Blob, look: PlateLook, W: number, H: number, masks: PlateMask[] = []) {
   const out = document.createElement('canvas')
   out.width = W
   out.height = H
@@ -107,7 +107,52 @@ export async function composite(plate: CanvasImageSource, items: Blob, look: Pla
     lctx.putImageData(img, x0, y0)
     ctx.drawImage(layer, 0, 0)
   }
+  drawForeground(ctx, plate, masks, W, H)
   const blob = await new Promise<Blob | null>((res) => out.toBlob(res, 'image/png'))
   if (!blob) throw new Error('export')
   return blob
+}
+
+/** Remet par-dessus les items les zones de la photo détourées comme premier plan. */
+function drawForeground(ctx: CanvasRenderingContext2D, plate: CanvasImageSource, masks: PlateMask[], W: number, H: number) {
+  const shown = masks.filter((m) => !m.hidden && m.points.length >= 3)
+  if (!shown.length) return
+  // masque (alpha) : chaque contour rempli, puis adouci
+  const mask = document.createElement('canvas')
+  mask.width = W
+  mask.height = H
+  const mctx = mask.getContext('2d', { willReadFrequently: true })!
+  for (const m of shown) {
+    const one = document.createElement('canvas')
+    one.width = W
+    one.height = H
+    const octx = one.getContext('2d', { willReadFrequently: true })!
+    octx.fillStyle = '#fff'
+    octx.beginPath()
+    m.points.forEach(([x, y], k) => (k ? octx.lineTo(x * W, y * H) : octx.moveTo(x * W, y * H)))
+    octx.closePath()
+    octx.fill()
+    const r = Math.round(featherPx(m, W, H))
+    if (r >= 1) {
+      // zone du contour seulement, élargie de la marge du flou
+      const xs = m.points.map((p) => p[0] * W), ys = m.points.map((p) => p[1] * H)
+      const x0 = Math.max(0, Math.floor(Math.min(...xs)) - 3 * r), y0 = Math.max(0, Math.floor(Math.min(...ys)) - 3 * r)
+      const x1 = Math.min(W, Math.ceil(Math.max(...xs)) + 3 * r), y1 = Math.min(H, Math.ceil(Math.max(...ys)) + 3 * r)
+      if (x1 > x0 && y1 > y0) {
+        const img = octx.getImageData(x0, y0, x1 - x0, y1 - y0)
+        boxBlur(img.data, x1 - x0, y1 - y0, r)
+        octx.putImageData(img, x0, y0)
+      }
+    }
+    mctx.drawImage(one, 0, 0)
+  }
+  // photo d'origine découpée par le masque, posée par-dessus
+  const fg = document.createElement('canvas')
+  fg.width = W
+  fg.height = H
+  const fctx = fg.getContext('2d')!
+  fctx.drawImage(plate, 0, 0, W, H)
+  fctx.globalCompositeOperation = 'destination-in'
+  fctx.drawImage(mask, 0, 0)
+  ctx.drawImage(fg, 0, 0)
 }

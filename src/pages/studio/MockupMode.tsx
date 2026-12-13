@@ -7,7 +7,7 @@ import CropDialog from './CropDialog'
 import { autoQuad, loadFile, loadImage, warp, type Quad, type Source } from './imaging'
 import { blurPx, composite, svgMatrix } from './look'
 import PlateEditor, { type PlateDraft } from './PlateEditor'
-import { DEFAULT_LOOK, SLOT_LABELS, SLOT_SIZES, type Plate, type PlateLook, type SlotKind } from './plate'
+import { DEFAULT_LOOK, featherPx, SLOT_LABELS, SLOT_SIZES, type Plate, type PlateLook, type PlateMask, type SlotKind } from './plate'
 import { ENVS, type EnvPreset } from './presets'
 import type { RenderApi } from './Scene'
 import { chip, Range, SceneBoundary, Section, smallBtn } from './ui'
@@ -147,10 +147,10 @@ export default function MockupMode() {
       if (!d.file) return
       const id = newPlateId(uid)
       const image = await uploadPlateImage(uid, id, d.file)
-      await savePlate(uid, { id, label: d.label, image, slots: d.slots, look: DEFAULT_LOOK })
+      await savePlate(uid, { id, label: d.label, image, slots: d.slots, masks: d.masks, look: DEFAULT_LOOK })
       setPlateId(id)
     } else {
-      const patch: Partial<Plate> = { label: d.label, slots: d.slots }
+      const patch: Partial<Plate> = { label: d.label, slots: d.slots, masks: d.masks }
       if (d.file) patch.image = await uploadPlateImage(uid, plate.id, d.file)
       await updatePlate(uid, plate.id, patch)
       if (d.file) await deletePlateImage(plate.image.path)
@@ -212,7 +212,7 @@ export default function MockupMode() {
         return
       }
       const items = await apiRef.current.snapshot(Math.max(W, H))
-      const blob = await composite(bg, items, look, W, H)
+      const blob = await composite(bg, items, look, W, H, plate.masks ?? [])
       const names = Object.values(current).map((p) => p.name)
       const a = document.createElement('a')
       a.href = URL.createObjectURL(blob)
@@ -297,6 +297,7 @@ export default function MockupMode() {
                 </Suspense>
               </SceneBoundary>
             </div>
+            <ForegroundMasks url={plate.image.url} W={W} H={H} masks={plate.masks ?? []} />
             {lost && (
               <div className="absolute inset-0 grid place-items-center bg-[#0b0d18]/80 p-6 text-center text-white">
                 <div>
@@ -451,5 +452,34 @@ export default function MockupMode() {
       )}
       {editor}
     </div>
+  )
+}
+
+/** Éléments de premier plan : les zones détourées de la photo, remises par-dessus les items. */
+function ForegroundMasks({ url, W, H, masks }: { url: string; W: number; H: number; masks: PlateMask[] }) {
+  const id = 'fg' + useId().replace(/:/g, '')
+  const shown = masks.filter((m) => !m.hidden && m.points.length >= 3)
+  if (!shown.length) return null
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="pointer-events-none absolute inset-0 size-full" aria-hidden="true">
+      <defs>
+        {shown.map((m, i) => (
+          <filter key={m.id} id={`${id}-f${i}`} x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation={featherPx(m, W, H)} />
+          </filter>
+        ))}
+        <mask id={`${id}-m`} maskUnits="userSpaceOnUse" x={0} y={0} width={W} height={H}>
+          {shown.map((m, i) => (
+            <polygon
+              key={m.id}
+              points={m.points.map(([x, y]) => `${x * W},${y * H}`).join(' ')}
+              fill="#fff"
+              filter={m.feather > 0 ? `url(#${id}-f${i})` : undefined}
+            />
+          ))}
+        </mask>
+      </defs>
+      <image href={url} x={0} y={0} width={W} height={H} preserveAspectRatio="none" mask={`url(#${id}-m)`} />
+    </svg>
   )
 }

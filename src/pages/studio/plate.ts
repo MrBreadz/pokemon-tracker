@@ -51,11 +51,30 @@ export const DEFAULT_LOOK: PlateLook = {
   blur: 0.3,
 }
 
+/**
+ * Masque de premier plan (« calque ») : zone de la photo détourée point par point
+ * (câble, main, objet posé devant…) remise par-dessus les items.
+ */
+export type PlateMask = {
+  id: string
+  label: string
+  /** contour, en fraction de la largeur / hauteur de la photo */
+  points: Pt[]
+  /** adoucissement du bord, de 0 (net) à 1 */
+  feather: number
+  hidden?: boolean
+}
+
+/** Adoucissement du bord d'un masque, en pixels de la photo (écart type du flou). */
+export const featherPx = (m: PlateMask, W: number, H: number) => m.feather * Math.max(W, H) * 0.008
+
 export type Plate = {
   id: string
   label: string
   image: { url: string; path: string; width: number; height: number }
   slots: PlateSlot[]
+  /** masques de premier plan, du dessous vers le dessus */
+  masks?: PlateMask[]
   look: PlateLook
   createdAt?: unknown
 }

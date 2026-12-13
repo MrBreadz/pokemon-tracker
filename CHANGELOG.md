@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.10.3 — Studio : supprimer une mise en scène (13 décembre 2026)
+
+- Bouton **Supprimer** à côté de « Modifier », au-dessus des vignettes des mises en scène : supprime la scène sélectionnée (avec confirmation) et sa photo de fond.
+
 ## 3.10.2 — Studio : aperçu qui ne s'interrompt plus (13 décembre 2026)
 
 - Correction : en changeant de mise en scène (ou en cliquant « Relancer l'aperçu »), l'ancienne vue 3D libérait sa carte graphique et l'app prenait ça pour une panne : le message « L'aperçu 3D s'est interrompu » s'affichait à tort. Même correction dans le Studio 3D.

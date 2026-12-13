@@ -178,6 +178,7 @@ Claude Code choisit et **propose** la stack (voir section 9), mais elle doit res
 - 3.10 Studio « Mises en scène » (`MockupMode.tsx`, `MockupScene.tsx`, `PlateEditor.tsx`, `plate.ts`, `look.ts`) : plaques photo dans `users/{uid}/plates` (coins stockés en liste plate de 8 nombres, Firestore refuse les listes imbriquées) + image dans Storage `users/{uid}/plates/{id}/`. Caméra retrouvée par homographie sur le 1er emplacement (taille connue), items couchés et posés à la place des objets d'origine (×1,03 pour les recouvrir). Rendu sur canvas transparent par-dessus la photo ; export = composition 2D (raccord couleur/grain/flou sur les items seuls). Les photos d'exemple Instagram de Clément ne doivent jamais être committées (repo public) ✅
 - 3.10.1 Dashboard : bloc « Valeur à la revente » (valeur marché revente en grand, bénéfice € · % en petit dessous) ✅
 - 3.10.2 Studio : la perte de contexte WebGL volontaire de r3f au démontage du Canvas (`forceContextLoss`) n'est plus prise pour une panne (ref `alive`) ✅
+- 3.10.3 Studio : bouton « Supprimer » visible à côté de « Modifier » pour la mise en scène sélectionnée ✅
 - Studio, choix de Clément (12/12/2026) : moteur **A puis B** (A = réalisme navigateur : HDRI, matières scannées, ombres douces, flou, débruitage ; B = path tracer WebGPU) ; décors prédéfinis **Podiums / socles** et **Coin cosy**.
 - Plus tard : Vitrine (de zéro), prix `pokemon-monitor`
 

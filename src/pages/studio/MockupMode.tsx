@@ -163,8 +163,13 @@ export default function MockupMode() {
     if (!uid || !plate) return
     if (!window.confirm(`Supprimer la mise en scène « ${plate.label} » ? La photo de fond sera effacée.`)) return
     setEditing(null)
-    await deletePlate(uid, plate)
-    setPlateId(null)
+    try {
+      await deletePlate(uid, plate)
+      setPlateId(null)
+    } catch (e) {
+      console.error(e)
+      window.alert('La suppression a échoué. Réessaie.')
+    }
   }
 
   /* ---------- Rendu et export ---------- */
@@ -332,7 +337,23 @@ export default function MockupMode() {
       </div>
 
       <aside className={`glass h-fit overflow-hidden ${locked ? 'pointer-events-none opacity-60' : ''}`} aria-label="Réglages de la mise en scène">
-        <Section title="Mise en scène" aside={<button type="button" onClick={() => setEditing('edit')} className={smallBtn}>Modifier</button>}>
+        <Section
+          title="Mise en scène"
+          aside={
+            <div className="flex gap-1.5">
+              <button type="button" onClick={() => setEditing('edit')} className={smallBtn}>Modifier</button>
+              <button
+                type="button"
+                onClick={removePlate}
+                aria-label={`Supprimer la mise en scène « ${plate.label} »`}
+                title="Supprimer cette mise en scène"
+                className={smallBtn + ' hover:!border-negative/40 hover:!bg-negative/10 hover:!text-negative'}
+              >
+                Supprimer
+              </button>
+            </div>
+          }
+        >
           <div className="grid grid-cols-3 gap-2">
             {plates.map((p) => (
               <button
